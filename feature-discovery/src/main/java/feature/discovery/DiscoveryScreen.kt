@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun DiscoveryScreen(
-    onConnected: (String) -> Unit,
+    onConnected: (String, String?) -> Unit,
     bleClient: BleClient? = null,
     carRepositoryProvider: (android.content.Context, BleClient) -> CarRepository = { ctx, ble -> CarRepository(ctx, ble) },
     onOpenDiagnostics: () -> Unit = {}
@@ -80,9 +80,16 @@ fun DiscoveryScreen(
     var confirmForgetFor by remember { mutableStateOf<String?>(null) }
     // Profiles are stored for color/name, but we don't render a separate list here.
 
-    var scanEpoch by remember { mutableStateOf(0) }
+    var scanEpoch by remember { mutableStateOf(-1) }
+    // Disconnect on entry and delay a bit so previously connected cars re-advertise before scanning
+    LaunchedEffect(Unit) {
+        runCatching { client.disconnect() }
+        kotlinx.coroutines.delay(300)
+        scanEpoch = 0
+    }
     LaunchedEffect(permissions.allPermissionsGranted, scanEpoch) {
         if (!permissions.allPermissionsGranted) return@LaunchedEffect
+        if (scanEpoch < 0) return@LaunchedEffect
         carRepo.visibleWithProfiles(client.scanForAnkiDevices())
             .collectLatest { list -> items = list }
     }
@@ -211,11 +218,11 @@ fun DiscoveryScreen(
                                 val ok = ensureConnectedAndInitialized(client, dev.address)
                                 connectingAddress = null
                                 if (ok) {
-                                    // Navigate with name for Drive title
-                                    onConnected(dev.address + "?name=" + java.net.URLEncoder.encode(defaultName, "UTF-8"))
-                                } else {
-                                    snackbarHostState.showSnackbar("Failed to connect. Please try again.")
-                                }
+                                    // Navigate with explicit address + display name
+                                    onConnected(dev.address, defaultName)
+                                    } else {
+                                        snackbarHostState.showSnackbar("Failed to connect. Please try again.")
+                                    }
                             }
                         },
                         onPickColor = {

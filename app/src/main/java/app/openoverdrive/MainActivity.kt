@@ -34,9 +34,11 @@ fun AppNav(navController: NavHostController = rememberNavController()) {
     NavHost(navController, startDestination = "discovery") {
         composable("discovery") {
             DiscoveryScreen(
-                onConnected = { deviceAddress ->
-                    // After selecting a car, go to the multiplayer lobby for that car
-                    navController.navigate("lobby/$deviceAddress")
+                onConnected = { address, name ->
+                    // Navigate to per-car multiplayer lobby with proper query param
+                    val encoded = name?.let { java.net.URLEncoder.encode(it, "UTF-8") }
+                    val route = if (encoded != null) "lobby/$address?name=$encoded" else "lobby/$address"
+                    navController.navigate(route)
                 },
                 bleClient = bleClient,
                 onOpenDiagnostics = { navController.navigate("diagnostics") }

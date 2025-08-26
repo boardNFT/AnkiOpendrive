@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BatteryFull
 import androidx.compose.material.icons.outlined.BatteryAlert
+// Back is handled by the hosting Nav backstack; Drive retains connection.
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,6 +103,8 @@ fun SinglePlayerDriveScreen(
             is ConnectionState.Connecting -> {}
         }
     }
+
+    // Back from Drive should retain connection and return to Lobby; Discovery will disconnect on entry.
 
     val title = displayName ?: address
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(id = R.string.ood_driving_title, title)) }) }) { padding ->

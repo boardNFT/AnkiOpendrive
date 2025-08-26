@@ -172,6 +172,8 @@ fun MultiPlayerDriveScreen(
         }
     }
 
+    // Back from Drive should retain connection and return to Lobby; Lobby owns disconnect on back to Discover.
+
     // React to connection state: send SDK mode and periodic battery when connected
     val connState by client.connectionState.collectAsState(initial = ConnectionState.Disconnected)
     // Ensure we are connected when entering Drive (single player path)
@@ -221,7 +223,8 @@ fun MultiPlayerDriveScreen(
                             val bb = java.nio.ByteBuffer.wrap(m.payload).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                             val lp = (bb.get().toInt() and 0xFF)
                             val lapMs = bb.long
-                            val elapsedMs = bb.long
+                            // Ignore elapsed here (used only for finished event); advance buffer
+                            bb.long
                             val r = racers.getOrPut(peer.id) { Racer(name = peer.name) }
                             r.laps = lp
                             if (lapMs > 0) r.bestLapMs = listOfNotNull(r.bestLapMs, lapMs).minOrNull()
