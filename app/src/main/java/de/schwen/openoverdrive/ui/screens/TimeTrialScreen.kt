@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import de.schwen.openoverdrive.fleet.Fleet
 import de.schwen.openoverdrive.fleet.Records
 import de.schwen.openoverdrive.fleet.Settings
+import de.schwen.openoverdrive.fleet.Sfx
 import de.schwen.openoverdrive.fleet.TrackTracker
 import de.schwen.openoverdrive.fleet.formatMs
 import de.schwen.openoverdrive.ui.components.Backdrop
@@ -106,7 +107,10 @@ fun TimeTrialScreen(onBack: () -> Unit, onGarage: () -> Unit) {
             val lapCount = p?.lapTimes?.size ?: 0
             LaunchedEffect(car.address, lapCount) {
                 val last = p?.lastLapMs ?: return@LaunchedEffect
-                if (lapCount > 0 && Records.submit(car, last)) {
+                if (lapCount == 0) return@LaunchedEffect
+                val isRecord = Records.submit(car, last)
+                Sfx.play(if (isRecord) "record" else "lap")
+                if (isRecord) {
                     recordBanner = true
                     Fleet.flash(car.address, 0xFFFBBF24)
                     delay(2500)

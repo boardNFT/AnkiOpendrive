@@ -3,6 +3,11 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 0.7.0
+- **Soundeffekte** (komplett im Code erzeugt): Startpiepen und Startsignal, Rundengong, Rekord-Fanfare, eigene Sounds für jede Waffe, Treffer und K.O., Verbindungston. In den Einstellungen abschaltbar.
+- Verbinden ist robuster: Ein fehlgeschlagener erster Versuch (häufig bei Samsung) wird automatisch wiederholt.
+- App bleibt im Hochformat, damit die Bedienelemente nicht verrutschen.
+
 ## 0.6.0
 - **Zeitfahren:** Live-Rundenuhr, Abstand zum Rekord in Grün/Rot, letzte und beste Runde. Rekorde werden pro Auto und Strecke gespeichert, bei neuem Rekord blinkt das Auto gold.
 - **Einstellungen:** Höchstgeschwindigkeit (z. B. für Kinder), federndes Gas (Loslassen = Bremsen), Neigungssteuerung (Handy kippen = Spurwechsel), Vibration.

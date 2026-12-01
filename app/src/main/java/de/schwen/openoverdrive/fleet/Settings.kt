@@ -10,6 +10,7 @@ data class AppSettings(
     val springThrottle: Boolean = false,
     val tiltSteering: Boolean = false,
     val haptics: Boolean = true,
+    val sound: Boolean = true,
 )
 
 /** Persistent user settings. */
@@ -27,19 +28,23 @@ object Settings {
             springThrottle = p.getBoolean("springThrottle", false),
             tiltSteering = p.getBoolean("tiltSteering", false),
             haptics = p.getBoolean("haptics", true),
+            sound = p.getBoolean("sound", true),
         )
         Fleet.maxSpeed.value = _s.value.maxSpeed
+        Sfx.enabled = _s.value.sound
     }
 
     fun update(f: (AppSettings) -> AppSettings) {
         val n = f(_s.value)
         _s.value = n
         Fleet.maxSpeed.value = n.maxSpeed
+        Sfx.enabled = n.sound
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()
             ?.putInt("maxSpeed", n.maxSpeed)
             ?.putBoolean("springThrottle", n.springThrottle)
             ?.putBoolean("tiltSteering", n.tiltSteering)
             ?.putBoolean("haptics", n.haptics)
+            ?.putBoolean("sound", n.sound)
             ?.apply()
     }
 }

@@ -87,8 +87,10 @@ object Battle {
             for (n in 3 downTo 1) {
                 _state.update { it.copy(countdown = n) }
                 s.fighters.forEach { Fleet.setLights(it.address, if (n == 1) 0xFFFBBF24 else 0xFFF43F7F, true) }
+                Sfx.play("beep")
                 delay(1000)
             }
+            Sfx.play("go")
             val start = System.currentTimeMillis()
             _state.update { it.copy(phase = Phase.RUNNING, countdown = 0, startMs = start, nowMs = start) }
             log("Kampf beginnt!", BattleEvent.Kind.INFO)
@@ -132,6 +134,7 @@ object Battle {
         val me = st.fighter(address) ?: return false
         if (!me.ready(weapon, now)) return false
         spend(address, weapon, now)
+        Sfx.weapon(weapon)
         val name = nameOf(address)
         when (weapon) {
             Weapon.SHIELD -> {
@@ -198,6 +201,7 @@ object Battle {
             updateFighter(to) { it.copy(hp = 0, downs = it.downs + 1, disabledUntil = now + 4000) }
             updateFighter(from) { it.copy(kos = it.kos + 1) }
             log("${nameOf(from)} schaltet ${nameOf(to)} aus! ($source)", BattleEvent.Kind.KO)
+            Sfx.play("ko")
             Fleet.applySpeedEffect(to, 0f, 3500)
             Fleet.flash(to, 0xFFFF0000)
             scope.launch {
@@ -208,6 +212,7 @@ object Battle {
             }
         } else {
             updateFighter(to) { it.copy(hp = hp) }
+            Sfx.play("hit")
             log("${nameOf(from)} trifft ${nameOf(to)} −$amount ($source)", BattleEvent.Kind.HIT)
         }
     }

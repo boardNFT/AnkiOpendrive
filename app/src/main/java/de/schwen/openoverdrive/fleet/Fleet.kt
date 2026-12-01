@@ -177,7 +177,8 @@ object Fleet {
         linkJobs[address] = jobs
         link.onUnexpectedDisconnect = { scope.launch { reconnect(address) } }
         scope.launch {
-            if (link.connect()) onReady(address, link)
+            // Samsung stacks often fail the first attempt (GATT 133); one quiet retry helps a lot.
+            if (link.connect() || run { delay(700); link.connect() }) onReady(address, link)
         }
     }
 
@@ -192,6 +193,7 @@ object Fleet {
     }
 
     private suspend fun onReady(address: String, link: CarLink) {
+        Sfx.play("connect")
         // Handshake: SDK mode (sent twice, some firmware ignores the first), version, battery.
         link.send(VehicleMsg.sdkMode(true))
         delay(120)

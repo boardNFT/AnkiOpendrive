@@ -79,9 +79,12 @@ object Race {
                 _state.update { it.copy(countdown = n) }
                 val color = if (n == 1) 0xFFFBBF24 else 0xFFFF0000
                 s.racers.forEach { Fleet.setLights(it.address, color, true) }
+                Sfx.play("beep")
                 delay(1000)
             }
+            Sfx.play("go")
             val go = System.currentTimeMillis()
+            val lastLaps = HashMap<String, Int>()
             _state.update { it.copy(phase = Phase.RUNNING, countdown = 0, goMs = go, nowMs = go) }
             s.racers.forEach { r ->
                 Fleet.setLights(r.address, 0xFF34D399, true)
@@ -93,11 +96,16 @@ object Race {
                 val now = System.currentTimeMillis()
                 val cur = _state.value
                 var places = cur.racers.count { it.finishedAtMs != null }
+                cur.humans.forEach { h ->
+                    val l = lapsOf(h.address)
+                    if (l > (lastLaps[h.address] ?: 0)) { lastLaps[h.address] = l; if (l < cur.laps) Sfx.play("lap") }
+                }
                 val updated = cur.racers.map { r ->
                     if (r.finishedAtMs == null && lapsOf(r.address) >= cur.laps) {
                         places += 1
                         Fleet.brake(r.address)
                         Fleet.flash(r.address, if (places == 1) 0xFFFBBF24 else 0xFF22D3EE)
+                        Sfx.play(if (places == 1) "record" else "lap")
                         r.copy(finishedAtMs = now, place = places)
                     } else r
                 }
