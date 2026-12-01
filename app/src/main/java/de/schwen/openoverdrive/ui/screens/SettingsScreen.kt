@@ -56,6 +56,7 @@ fun SettingsScreen(onBack: () -> Unit, versionName: String) {
                 }
                 ToggleCard("Gas federt zurück", "Loslassen = Bremsen. Sicherer, wenn mehrere fahren.", s.springThrottle) { v -> Settings.update { it.copy(springThrottle = v) } }
                 ToggleCard("Neigungssteuerung", "Handy nach links oder rechts kippen wechselt die Spur.", s.tiltSteering) { v -> Settings.update { it.copy(tiltSteering = v) } }
+                ToggleCard("Soundeffekte", "Startpiepen, Rundengong, Waffen- und Treffergeräusche.", s.sound) { v -> Settings.update { it.copy(sound = v) } }
                 ToggleCard("Vibration", "Spürbares Feedback bei Spurwechsel und Treffern.", s.haptics) { v -> Settings.update { it.copy(haptics = v) } }
                 SectionTitle("Daten")
                 NeonCard(Modifier.fillMaxWidth()) {
