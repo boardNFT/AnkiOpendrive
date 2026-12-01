@@ -3,6 +3,11 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 0.3.0
+- **Streckenscan:** Ein Auto fährt langsam eine Runde, erkennt jedes Teil (Gerade, Kurve links/rechts, Start) und zeichnet daraus eine Karte. Die Strecke wird gespeichert.
+- **Live-Karte:** Neon-Rennstrecke mit Start-/Zielflagge, alle verbundenen Autos fahren als leuchtende Punkte mit.
+- Rundenzähler im Hintergrund für alle Autos (Grundlage für den Rennmodus).
+
 ## 0.2.0
 - Komplett neues Design: dunkles Neon-Rennlook, animiertes Logo, neues App-Icon, App heißt jetzt „OpenDrive“.
 - Startseite mit Spielmodi-Kacheln.
