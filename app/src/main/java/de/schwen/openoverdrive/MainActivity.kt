@@ -12,7 +12,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import de.schwen.openoverdrive.fleet.Battle
 import de.schwen.openoverdrive.fleet.Fleet
+import de.schwen.openoverdrive.fleet.Race
 import de.schwen.openoverdrive.ui.screens.BattleScreen
 import de.schwen.openoverdrive.ui.screens.DriveScreen
 import de.schwen.openoverdrive.ui.screens.GarageScreen
@@ -42,7 +44,14 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // Safety: when the app goes to the background, stop all cars.
-        if (!isChangingConfigurations) Fleet.stopAll()
+        if (!isChangingConfigurations) {
+            if (Race.state.value.phase == Race.Phase.RUNNING || Race.state.value.phase == Race.Phase.COUNTDOWN) Race.abort()
+            if (Battle.state.value.phase == Battle.Phase.RUNNING || Battle.state.value.phase == Battle.Phase.COUNTDOWN) Battle.abort()
+            if (de.schwen.openoverdrive.fleet.TrackScanner.state.value.phase != de.schwen.openoverdrive.fleet.TrackScanner.Phase.IDLE) {
+                de.schwen.openoverdrive.fleet.TrackScanner.cancel()
+            }
+            Fleet.stopAll()
+        }
     }
 }
 

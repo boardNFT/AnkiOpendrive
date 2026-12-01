@@ -98,7 +98,7 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                             style = MaterialTheme.typography.titleMedium, color = Neon.Text
                         )
                         Text(
-                            if (ready.isEmpty()) "Tippe hier, um Autos zu suchen" else ready.joinToString(" · ") { it.displayName },
+                            if (ready.isEmpty()) "Tippe hier: Autos suchen oder Demo-Modus" else ready.joinToString(" · ") { it.displayName },
                             style = MaterialTheme.typography.bodyMedium, color = Neon.Muted
                         )
                     }

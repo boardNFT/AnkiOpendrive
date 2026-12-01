@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
@@ -179,7 +181,11 @@ class CarLink(
         }
     }
 
-    private suspend fun writeNow(packet: ByteArray): Boolean {
+    private val writeMutex = Mutex()
+
+    private suspend fun writeNow(packet: ByteArray): Boolean = writeMutex.withLock { writeLocked(packet) }
+
+    private suspend fun writeLocked(packet: ByteArray): Boolean {
         repeat(4) { attempt ->
             val g = gatt ?: return false
             val w = writeChar ?: return false
@@ -219,9 +225,14 @@ class CarLink(
         if (_status.value == LinkStatus.READY) outbox.trySend(packet)
     }
 
-    /** Send immediately ahead of anything queued (used for stop / emergency brake). */
+    /**
+     * Send immediately ahead of anything queued (used for stop / emergency brake).
+     * Drops queued packets first, so an old speed command can't undo the brake.
+     */
     suspend fun sendNow(packet: ByteArray) {
-        if (_status.value == LinkStatus.READY) writeNow(packet)
+        if (_status.value != LinkStatus.READY) return
+        while (outbox.tryReceive().isSuccess) { /* drain */ }
+        writeNow(packet)
     }
 
     fun disconnect() {

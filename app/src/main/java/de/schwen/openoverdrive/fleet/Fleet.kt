@@ -168,6 +168,7 @@ object Fleet {
     // ------------------------------------------------------------- connections
 
     fun connect(address: String) {
+        if (Sim.isSim(address)) return
         val link = links.getOrPut(address) { CarLink(appContext, address, scope) }
         if (link.status.value == LinkStatus.READY || link.status.value == LinkStatus.CONNECTING) return
         linkJobs.remove(address)?.forEach { it.cancel() }
@@ -212,6 +213,7 @@ object Fleet {
     }
 
     fun disconnect(address: String) {
+        if (Sim.isSim(address)) { Sim.remove(address); _cars.update { it - address }; return }
         val link = links[address] ?: return
         scope.launch {
             runCatching { link.sendNow(VehicleMsg.setSpeed(0, 25000)) }
@@ -229,9 +231,11 @@ object Fleet {
 
     // ---------------------------------------------------------------- incoming
 
-    private fun onPacket(address: String, bytes: ByteArray) {
+    private fun onPacket(address: String, bytes: ByteArray) = onMessage(address, VehicleMsgParser.parse(bytes))
+
+    /** Also used by the demo simulator to feed in messages from virtual cars. */
+    internal fun onMessage(address: String, msg: VehicleMessage?) {
         val now = System.currentTimeMillis()
-        val msg = VehicleMsgParser.parse(bytes)
         patch(address) { s ->
             val base = s.copy(packets = s.packets + 1)
             when (msg) {
@@ -258,7 +262,23 @@ object Fleet {
 
     // ---------------------------------------------------------------- commands
 
-    private fun send(address: String, packet: ByteArray) = links[address]?.send(packet)
+    private fun send(address: String, packet: ByteArray) {
+        if (Sim.isSim(address)) Sim.handle(address, packet) else links[address]?.send(packet)
+    }
+
+    /** Adds virtual demo cars that drive on a virtual track (no hardware needed). */
+    fun addDemoCars() {
+        Sim.spawn().forEach { (address, modelId) ->
+            patch(address) { it.copy(modelId = modelId, link = LinkStatus.READY, batteryPct = 87, firmware = 12400, lastSeenMs = System.currentTimeMillis()) }
+        }
+    }
+
+    fun removeDemoCars() {
+        Sim.clear()
+        _cars.update { map -> map.filterKeys { !Sim.isSim(it) } }
+    }
+
+    internal fun patchSim(address: String, f: (CarState) -> CarState) = patch(address, f)
 
     /** Speed the driver (human or bot) asked for, before game effects. */
     private val requestedSpeed = ConcurrentHashMap<String, Int>()
@@ -295,6 +315,7 @@ object Fleet {
 
     fun brake(address: String) {
         requestedSpeed[address] = 0
+        if (Sim.isSim(address)) { send(address, VehicleMsg.setSpeed(0, 6000)); patch(address) { it.copy(targetSpeedMmps = 0) }; return }
         val link = links[address] ?: return
         scope.launch { runCatching { link.sendNow(VehicleMsg.setSpeed(0, 6000)) } }
         patch(address) { it.copy(targetSpeedMmps = 0) }
