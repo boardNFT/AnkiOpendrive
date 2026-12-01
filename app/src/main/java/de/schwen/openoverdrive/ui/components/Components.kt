@@ -11,8 +11,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -340,15 +341,21 @@ fun SpeedGauge(speed: Int, target: Int, max: Int, modifier: Modifier = Modifier,
     }
 }
 
-/** Big vertical throttle. Calls [onChange] with 0..1 while dragging; snaps to 0 on release if [springBack]. */
+/**
+ * Big vertical throttle. Calls [onChange] with 0..1 while touched.
+ * [onRelease] is called when the finger lifts (used for the spring-back "dead man" mode).
+ */
 @Composable
 fun ThrottleSlider(
     value: Float,
     onChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     color: Color = Neon.Cyan,
+    onRelease: (() -> Unit)? = null,
 ) {
-    var h by remember { mutableFloatStateOf(1f) }
+    // Always call the latest lambdas, even though the gesture handler is installed once.
+    val change by rememberUpdatedState(onChange)
+    val release by rememberUpdatedState(onRelease)
     val shape = RoundedCornerShape(28.dp)
     Box(
         modifier
@@ -356,12 +363,17 @@ fun ThrottleSlider(
             .background(Neon.Surface)
             .border(1.dp, color.copy(alpha = 0.5f), shape)
             .pointerInput(Unit) {
-                h = size.height.toFloat()
-                detectTapGestures { pos -> onChange((1f - pos.y / size.height).coerceIn(0f, 1f)) }
-            }
-            .pointerInput(Unit) {
-                detectDragGestures { change, _ ->
-                    onChange((1f - change.position.y / size.height).coerceIn(0f, 1f))
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    change((1f - down.position.y / size.height).coerceIn(0f, 1f))
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val c = event.changes.firstOrNull() ?: break
+                        if (!c.pressed) break
+                        change((1f - c.position.y / size.height).coerceIn(0f, 1f))
+                        c.consume()
+                    }
+                    release?.invoke()
                 }
             }
     ) {

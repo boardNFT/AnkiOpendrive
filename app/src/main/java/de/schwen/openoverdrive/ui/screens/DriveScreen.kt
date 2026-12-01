@@ -56,6 +56,8 @@ import de.schwen.openoverdrive.fleet.CarCatalog
 import de.schwen.openoverdrive.fleet.CarState
 import de.schwen.openoverdrive.fleet.Fleet
 import de.schwen.openoverdrive.fleet.Lanes
+import de.schwen.openoverdrive.fleet.Settings
+import de.schwen.openoverdrive.ui.components.TiltSteering
 import de.schwen.openoverdrive.ui.components.Backdrop
 import de.schwen.openoverdrive.ui.components.BatteryPill
 import de.schwen.openoverdrive.ui.components.CarGlyph
@@ -81,6 +83,7 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
     val car = ready.firstOrNull { it.address == selected }
     val throttles = remember { mutableStateMapOf<String, Float>() }
     val maxSpeed by Fleet.maxSpeed.collectAsState()
+    val settings by Settings.state.collectAsState()
     val haptic = LocalHapticFeedback.current
 
     Backdrop {
@@ -133,6 +136,11 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                         throttles[address] = v
                         Fleet.setSpeed(address, (v * maxSpeed).toInt())
                     }
+            }
+
+            TiltSteering(settings.tiltSteering) { dir ->
+                if (settings.haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                Fleet.shiftLane(address, dir)
             }
 
             Row(Modifier.fillMaxWidth().weight(1f)) {
@@ -191,7 +199,8 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                     value = throttle,
                     onChange = { throttle = it },
                     modifier = Modifier.width(96.dp).fillMaxHeight().padding(bottom = 8.dp),
-                    color = carColor(car)
+                    color = carColor(car),
+                    onRelease = { if (settings.springThrottle) throttle = 0f },
                 )
             }
             NeonButton(

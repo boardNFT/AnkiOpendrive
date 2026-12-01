@@ -22,6 +22,8 @@ import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -112,7 +114,9 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                 HomeTile("Fahren", "Freies Fahren, alle Autos", Icons.Outlined.SportsEsports, Neon.Violet, "drive"),
                 HomeTile("Rennen", "Runden, Zeiten, Podium", Icons.Outlined.EmojiEvents, Neon.Amber, "race"),
                 HomeTile("Battle", "Virtuelle Waffen", Icons.Outlined.Bolt, Neon.Magenta, "battle"),
+                HomeTile("Zeitfahren", "Jag deine Bestzeit", Icons.Outlined.Timer, Neon.Lime, "trial"),
                 HomeTile("Strecke", "Scannen & Live-Karte", Icons.Outlined.Map, Neon.Green, "track"),
+                HomeTile("Einstellungen", "Tempo, Neigung, Gas", Icons.Outlined.Settings, Neon.Cyan, "settings"),
                 HomeTile("Werkstatt", "Diagnose & Klassik-Modus", Icons.Outlined.Build, Neon.Muted, "workshop"),
             )
             tiles.chunked(2).forEach { row ->
