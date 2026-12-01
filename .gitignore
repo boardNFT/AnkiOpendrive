@@ -1,1 +1,5 @@
 drive-sdk
+local.properties
+.gradle/
+build/
+*/build/
