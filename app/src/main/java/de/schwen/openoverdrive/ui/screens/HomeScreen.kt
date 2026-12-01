@@ -1,0 +1,153 @@
+package de.schwen.openoverdrive.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import de.schwen.openoverdrive.fleet.Fleet
+import de.schwen.openoverdrive.ui.components.Backdrop
+import de.schwen.openoverdrive.ui.components.CarGlyph
+import de.schwen.openoverdrive.ui.components.NeonCard
+import de.schwen.openoverdrive.ui.components.SectionTitle
+import de.schwen.openoverdrive.ui.components.StatusChip
+import de.schwen.openoverdrive.ui.components.TrackLoopLogo
+import de.schwen.openoverdrive.ui.theme.Neon
+
+data class HomeTile(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val color: Color,
+    val route: String?,
+)
+
+@Composable
+fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
+    val cars by Fleet.cars.collectAsState()
+    val ready = cars.values.filter { it.isReady }
+    Backdrop {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+        ) {
+            TrackLoopLogo(Modifier.fillMaxWidth().aspectRatio(2.6f))
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = Neon.Cyan)) { append("OPEN") }
+                    append("DRIVE")
+                },
+                style = MaterialTheme.typography.displayLarge, color = Neon.Text
+            )
+            Text("Deine Overdrive-Autos, neu belebt.", color = Neon.Muted, style = MaterialTheme.typography.bodyLarge)
+            Spacer(Modifier.height(20.dp))
+
+            // Fleet summary
+            NeonCard(Modifier.fillMaxWidth(), glow = if (ready.isEmpty()) Neon.Magenta else Neon.Green, onClick = { onNavigate("garage") }) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.width(110.dp).height(52.dp)) {
+                        val first = ready.firstOrNull()
+                        CarGlyph(
+                            body = first?.model?.color ?: Neon.Cyan,
+                            accent = first?.model?.accent ?: Neon.Magenta,
+                            truck = first?.isTruck ?: false,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (ready.isEmpty()) "Keine Autos verbunden" else "${ready.size} ${if (ready.size == 1) "Auto" else "Autos"} startklar",
+                            style = MaterialTheme.typography.titleMedium, color = Neon.Text
+                        )
+                        Text(
+                            if (ready.isEmpty()) "Tippe hier, um Autos zu suchen" else ready.joinToString(" · ") { it.displayName },
+                            style = MaterialTheme.typography.bodyMedium, color = Neon.Muted
+                        )
+                    }
+                    StatusChip(if (ready.isEmpty()) "Garage" else "Bereit", if (ready.isEmpty()) Neon.Magenta else Neon.Green)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+            SectionTitle("Spielen")
+            Spacer(Modifier.height(10.dp))
+
+            val tiles = listOf(
+                HomeTile("Garage", "Autos finden & verbinden", Icons.Outlined.DirectionsCar, Neon.Cyan, "garage"),
+                HomeTile("Fahren", "Freies Fahren, alle Autos", Icons.Outlined.SportsEsports, Neon.Violet, "drive"),
+                HomeTile("Rennen", "Runden, Zeiten, Podium", Icons.Outlined.EmojiEvents, Neon.Amber, "race"),
+                HomeTile("Battle", "Virtuelle Waffen", Icons.Outlined.Bolt, Neon.Magenta, "battle"),
+                HomeTile("Strecke", "Scannen & Live-Karte", Icons.Outlined.Map, Neon.Green, "track"),
+                HomeTile("Werkstatt", "Diagnose & Klassik-Modus", Icons.Outlined.Build, Neon.Muted, "workshop"),
+            )
+            tiles.chunked(2).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { tile ->
+                        ModeTile(tile, Modifier.weight(1f)) { tile.route?.let(onNavigate) }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            Spacer(Modifier.height(16.dp))
+            Text("Version $versionName · inoffizielles Fan-Projekt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted, modifier = Modifier.align(Alignment.CenterHorizontally))
+        }
+    }
+}
+
+@Composable
+private fun ModeTile(tile: HomeTile, modifier: Modifier, onClick: () -> Unit) {
+    NeonCard(modifier.height(120.dp), glow = tile.color, onClick = onClick) {
+        Box(Modifier.fillMaxSize().padding(14.dp)) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .align(Alignment.TopStart)
+            ) {
+                Icon(tile.icon, contentDescription = null, tint = tile.color, modifier = Modifier.size(30.dp))
+            }
+            Column(Modifier.align(Alignment.BottomStart)) {
+                Text(tile.title, style = MaterialTheme.typography.titleLarge, color = Neon.Text)
+                Text(tile.subtitle, style = MaterialTheme.typography.labelSmall, color = Neon.Muted, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Suppress("unused")
+private val tileGlow = Brush.linearGradient(listOf(Neon.Cyan, Neon.Magenta))

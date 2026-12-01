@@ -133,9 +133,9 @@ class AndroidBleClient(private val context: Context) : BleClient {
             2 -> "Boson"
             3 -> "Rho"
             4 -> "Katal"
-            5 -> "Hadion"
-            6 -> "Spektrix"
-            7 -> "Corax"
+            5 -> "Corax"
+            6 -> "Hadion"
+            7 -> "Spektrix"
             8 -> "GroundShock"
             9 -> "Skull"
             10 -> "Thermo"
@@ -147,7 +147,7 @@ class AndroidBleClient(private val context: Context) : BleClient {
             17 -> "x52 Ice"
             18 -> "Mammoth"
             19 -> "Dynamo"
-            20 -> "Nuke Phantom"
+            20 -> "Ghost"
                 else -> null
             }
         }

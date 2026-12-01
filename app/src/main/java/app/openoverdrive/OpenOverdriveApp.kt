@@ -7,5 +7,6 @@ class OpenOverdriveApp : Application() {
     override fun onCreate() {
         super.onCreate()
         BleProvider.init(this)
+        de.schwen.openoverdrive.fleet.Fleet.init(this)
     }
 }

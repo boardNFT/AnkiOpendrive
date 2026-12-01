@@ -1,0 +1,214 @@
+package de.schwen.openoverdrive.ui.screens
+
+import android.Manifest
+import android.os.Build
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.BluetoothSearching
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.LinkOff
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.rememberMultiplePermissionsState
+import de.schwen.openoverdrive.fleet.CarCatalog
+import de.schwen.openoverdrive.fleet.CarState
+import de.schwen.openoverdrive.fleet.Fleet
+import de.schwen.openoverdrive.fleet.LinkStatus
+import de.schwen.openoverdrive.ui.components.Backdrop
+import de.schwen.openoverdrive.ui.components.BatteryPill
+import de.schwen.openoverdrive.ui.components.CarGlyph
+import de.schwen.openoverdrive.ui.components.GhostButton
+import de.schwen.openoverdrive.ui.components.NeonButton
+import de.schwen.openoverdrive.ui.components.NeonCard
+import de.schwen.openoverdrive.ui.components.SignalBars
+import de.schwen.openoverdrive.ui.components.StatusChip
+import de.schwen.openoverdrive.ui.theme.Neon
+
+@Composable
+fun ScreenHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Zurück", tint = Neon.Text)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title.uppercase(), style = MaterialTheme.typography.headlineMedium, color = Neon.Text)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Neon.Muted)
+        }
+        trailing()
+    }
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun BlePermissionGate(content: @Composable () -> Unit) {
+    val perms = if (Build.VERSION.SDK_INT >= 31) {
+        listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+    } else {
+        listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+    val state = rememberMultiplePermissionsState(perms)
+    LaunchedEffect(Unit) { if (!state.allPermissionsGranted) state.launchMultiplePermissionRequest() }
+    if (state.allPermissionsGranted) {
+        content()
+    } else {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Outlined.BluetoothSearching, contentDescription = null, tint = Neon.Cyan, modifier = Modifier.size(64.dp))
+            Spacer(Modifier.height(16.dp))
+            Text("Bluetooth-Zugriff nötig", style = MaterialTheme.typography.headlineMedium, color = Neon.Text)
+            Spacer(Modifier.height(8.dp))
+            Text("Damit OpenDrive deine Autos finden und steuern kann, erlaube bitte „Geräte in der Nähe“.", color = Neon.Muted)
+            Spacer(Modifier.height(20.dp))
+            NeonButton("Erlauben", onClick = { state.launchMultiplePermissionRequest() })
+        }
+    }
+}
+
+@Composable
+fun GarageScreen(onBack: () -> Unit, onDrive: () -> Unit) {
+    Backdrop {
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp)) {
+            val scanning by Fleet.scanning.collectAsState()
+            ScreenHeader("Garage", if (scanning) "Suche nach Autos …" else "Suche pausiert", onBack) {
+                RadarPulse(active = scanning, modifier = Modifier.size(40.dp))
+            }
+            BlePermissionGate {
+                DisposableEffect(Unit) {
+                    Fleet.startScan()
+                    onDispose { Fleet.stopScan() }
+                }
+                val cars by Fleet.cars.collectAsState()
+                val list = cars.values.sortedWith(compareByDescending<CarState> { it.isReady }.thenBy { it.displayName })
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GhostButton("Alle verbinden", icon = Icons.Outlined.Link, modifier = Modifier.weight(1f)) { Fleet.connectAll() }
+                        GhostButton("Alle trennen", icon = Icons.Outlined.LinkOff, color = Neon.Magenta, modifier = Modifier.weight(1f)) { Fleet.disconnectAll() }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    if (list.isEmpty()) {
+                        EmptyGarage(Modifier.weight(1f))
+                    } else {
+                        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(list, key = { it.address }) { car -> CarCard(car) }
+                            item { Spacer(Modifier.height(8.dp)) }
+                        }
+                    }
+                    val readyCount = list.count { it.isReady }
+                    NeonButton(
+                        if (readyCount == 0) "Zuerst ein Auto verbinden" else "Losfahren ($readyCount)",
+                        enabled = readyCount > 0,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                        onClick = onDrive
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyGarage(modifier: Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        RadarPulse(true, Modifier.size(140.dp))
+        Spacer(Modifier.height(16.dp))
+        Text("Noch keine Autos gefunden", style = MaterialTheme.typography.titleLarge, color = Neon.Text)
+        Spacer(Modifier.height(6.dp))
+        Text("Stell ein geladenes Auto auf die Strecke.\nAutos auf dem Ladegerät schlafen oft.", color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun CarCard(car: CarState) {
+    val model = car.model
+    val body = model?.color ?: CarCatalog.fallbackColor(car.address)
+    val accent = model?.accent ?: Neon.Text
+    NeonCard(Modifier.fillMaxWidth(), glow = if (car.isReady) body else Neon.Stroke) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(96.dp).height(48.dp)) {
+                CarGlyph(body, accent, truck = car.isTruck, glow = car.isReady, modifier = Modifier.fillMaxSize())
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(car.displayName, style = MaterialTheme.typography.titleLarge, color = Neon.Text)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(model?.series ?: "Unbekannt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
+                    Spacer(Modifier.width(8.dp))
+                    SignalBars(car.rssi)
+                    Spacer(Modifier.width(8.dp))
+                    if (car.isReady) BatteryPill(car.batteryPct, car.onCharger)
+                }
+                Spacer(Modifier.height(6.dp))
+                when (car.link) {
+                    LinkStatus.READY -> StatusChip("Verbunden", Neon.Green)
+                    LinkStatus.CONNECTING -> StatusChip("Verbinde …", Neon.Amber)
+                    LinkStatus.RECONNECTING -> StatusChip("Verbindung weg, neuer Versuch", Neon.Amber)
+                    LinkStatus.FAILED -> StatusChip("Fehlgeschlagen", Neon.Red)
+                    LinkStatus.IDLE -> StatusChip("Bereit zum Verbinden", Neon.Muted)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            when (car.link) {
+                LinkStatus.CONNECTING, LinkStatus.RECONNECTING ->
+                    CircularProgressIndicator(color = Neon.Amber, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
+                LinkStatus.READY ->
+                    GhostButton("Trennen", color = Neon.Magenta) { Fleet.disconnect(car.address) }
+                else ->
+                    GhostButton("Verbinden") { Fleet.connect(car.address) }
+            }
+        }
+    }
+}
+
+@Composable
+fun RadarPulse(active: Boolean, modifier: Modifier = Modifier) {
+    val t = rememberInfiniteTransition(label = "radar")
+    val p by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "p")
+    Canvas(modifier) {
+        val c = Offset(size.width / 2, size.height / 2)
+        val r = size.minDimension / 2
+        drawCircle(Neon.Cyan.copy(alpha = 0.25f), radius = r * 0.18f, center = c)
+        drawCircle(Neon.Cyan, radius = r * 0.08f, center = c)
+        if (active) {
+            for (k in 0..2) {
+                val q = (p + k / 3f) % 1f
+                drawCircle(Neon.Cyan.copy(alpha = (1f - q) * 0.6f), radius = r * q, center = c, style = Stroke(width = 2.dp.toPx()))
+            }
+        } else {
+            drawCircle(Neon.Stroke, radius = r * 0.9f, center = c, style = Stroke(width = 2.dp.toPx()))
+        }
+    }
+}
