@@ -3,6 +3,11 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 0.9.0
+- **Karriere-Modus:** Neuer Menüpunkt „Karriere“ mit drei Ligen (Garagen-Liga, Neon-Cup, Mitternachtsserie) und je einem eigenen Rivalen (Funke, Vex, Nox). Neun Missionen gegen KI-Autos, die immer schwerer werden.
+- Pro Mission bis zu drei Sterne: Ziel erreicht, Sieg, Sieg mit mindestens 2 Sekunden Vorsprung. Jede geschaffte Mission schaltet die nächste frei. Fortschritt wird gespeichert.
+- Vor jeder Mission ein Briefing mit Rivalen-Spruch, Zielen und Auswahl deines Autos. Mit dem Demo-Modus komplett ohne echte Autos spielbar.
+
 ## 0.8.0
 - **Demo-Modus:** In der Garage drei virtuelle Autos (Skull, Groundshock, Thermo) dazuschalten. Sie fahren auf einer virtuellen Ovalstrecke und funktionieren in allen Modi: Fahren, Streckenscan, Rennen, Battle, Zeitfahren. Ideal zum Ausprobieren ohne Strecke.
 - Behoben: Nach „Bremse“ oder „Alle stoppen“ konnten noch wartende alte Gas-Befehle das Auto wieder beschleunigen. Bremsbefehle verwerfen jetzt die Warteschlange.

@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Bolt
@@ -112,6 +113,7 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
             val tiles = listOf(
                 HomeTile("Garage", "Autos finden & verbinden", Icons.Outlined.DirectionsCar, Neon.Cyan, "garage"),
                 HomeTile("Fahren", "Freies Fahren, alle Autos", Icons.Outlined.SportsEsports, Neon.Violet, "drive"),
+                HomeTile("Karriere", "3 Ligen, 3 Rivalen, Sterne", Icons.Outlined.Flag, Neon.Amber, "career"),
                 HomeTile("Rennen", "Runden, Zeiten, Podium", Icons.Outlined.EmojiEvents, Neon.Amber, "race"),
                 HomeTile("Battle", "Virtuelle Waffen", Icons.Outlined.Bolt, Neon.Magenta, "battle"),
                 HomeTile("Zeitfahren", "Jag deine Bestzeit", Icons.Outlined.Timer, Neon.Lime, "trial"),
