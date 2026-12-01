@@ -1,6 +1,9 @@
 package de.schwen.openoverdrive.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +44,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import de.schwen.openoverdrive.fleet.Fleet
+import de.schwen.openoverdrive.fleet.Settings
+import de.schwen.openoverdrive.ui.components.GhostButton
 import de.schwen.openoverdrive.ui.components.Backdrop
 import de.schwen.openoverdrive.ui.components.CarGlyph
 import de.schwen.openoverdrive.ui.components.NeonCard
@@ -106,6 +111,11 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                     StatusChip(if (ready.isEmpty()) "Garage" else "Bereit", if (ready.isEmpty()) Neon.Magenta else Neon.Green)
                 }
             }
+            val settings by Settings.state.collectAsState()
+            if (settings.showGuide) {
+                Spacer(Modifier.height(16.dp))
+                GuideCard(onNavigate) { Settings.update { it.copy(showGuide = false) } }
+            }
             Spacer(Modifier.height(24.dp))
             SectionTitle("Spielen")
             Spacer(Modifier.height(10.dp))
@@ -132,6 +142,40 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Text("Version $versionName · inoffizielles Fan-Projekt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted, modifier = Modifier.align(Alignment.CenterHorizontally))
+        }
+    }
+}
+
+@Composable
+private fun GuideCard(onNavigate: (String) -> Unit, onDismiss: () -> Unit) {
+    val steps = listOf(
+        Triple("1", "Autos aufwecken", "Autos vom Ladegerät nehmen und auf die Strecke stellen."),
+        Triple("2", "Garage", "„Alle verbinden“ tippen. Ohne Autos: Demo-Modus einschalten."),
+        Triple("3", "Strecke scannen", "Einmal eine Runde scannen lassen, dann gibt es Live-Karte und Rundenzeiten."),
+        Triple("4", "Losfahren", "Freies Fahren, Rennen, Battle, Zeitfahren oder die Karriere."),
+    )
+    NeonCard(Modifier.fillMaxWidth(), glow = Neon.Violet) {
+        Column(Modifier.padding(16.dp)) {
+            Text("ERSTE SCHRITTE", style = MaterialTheme.typography.labelLarge, color = Neon.Violet)
+            Spacer(Modifier.height(8.dp))
+            steps.forEach { (n, title, text) ->
+                Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
+                    Box(
+                        Modifier.size(24.dp).clip(CircleShape).background(Neon.Violet.copy(alpha = 0.25f)),
+                        contentAlignment = Alignment.Center
+                    ) { Text(n, color = Neon.Violet, style = MaterialTheme.typography.labelLarge) }
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(title, color = Neon.Text, style = MaterialTheme.typography.titleMedium)
+                        Text(text, color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                GhostButton("Zur Garage", modifier = Modifier.weight(1f)) { onNavigate("garage") }
+                GhostButton("Verstanden", color = Neon.Muted, modifier = Modifier.weight(1f), onClick = onDismiss)
+            }
         }
     }
 }

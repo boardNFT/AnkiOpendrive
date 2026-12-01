@@ -1,4 +1,31 @@
-# OpenOverdrive
+# AnkiOpendrive (OpenDrive)
+
+Eine moderne, inoffizielle Android-App für Anki-Overdrive-Autos und -Trucks. Sie baut auf dem Open-Source-Projekt OpenOverdrive auf und erweitert es um ein neues Neon-Design und eigene Spielmodi.
+
+> Inoffizielles Fan-Projekt. Nicht verbunden mit Anki oder Digital Dream Labs. Alle Grafiken und Sounds sind selbst erzeugt; es werden keine Inhalte der Original-App verwendet.
+
+## Funktionen
+
+- **Garage:** Autos per Bluetooth finden, einzeln oder alle auf einmal verbinden, Akku und Signal sehen. Automatisches Neuverbinden bei Abbrüchen.
+- **Demo-Modus:** Drei virtuelle Autos auf einer virtuellen Strecke. Alle Modi lassen sich ohne echte Autos ausprobieren.
+- **Fahren:** Mehrere Autos gleichzeitig, Gas-Regler, Spurwechsel, Wenden, Notbremse, optional Neigungssteuerung.
+- **Strecke:** Strecke einmal scannen, danach Live-Karte mit allen Autos und Rundenzeiten.
+- **Rennen:** Gegen KI-Autos in vier Stufen (Rookie, Profi, Ass, Legende), Startampel über die Auto-Lichter, Podium.
+- **Battle:** Eigene virtuelle Waffen (Puls, Railgun, EMP, Schild, Turbo) mit Energie, Treffern und K.O.
+- **Zeitfahren:** Bestzeit pro Auto und Strecke.
+- **Karriere:** Drei Ligen mit eigenen Rivalen, neun Missionen, bis zu drei Sterne pro Mission.
+- **Einstellungen:** Höchstgeschwindigkeit, federndes Gas, Sound, Vibration.
+
+## Installation
+
+Jede Version erscheint unter [Releases](../../releases) als `AnkiOpendrive-X.Y.Z.apk`. Die APK aufs Handy laden und installieren (Installation aus unbekannten Quellen erlauben). Was neu ist, steht im [CHANGELOG](CHANGELOG.md).
+
+Gebaut wird automatisch über GitHub Actions; ein lokales Android-SDK ist nicht nötig.
+
+---
+
+## Original OpenOverdrive README
+
 
 OpenOverdrive is an open‑source Android app for discovering, connecting to, and driving Overdrive‑style Bluetooth LE cars. It focuses on a reliable drive experience, rich diagnostics, and a pleasant, haptics‑forward UI — all without proprietary dependencies.
 
