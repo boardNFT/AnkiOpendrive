@@ -3,6 +3,13 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 0.4.0
+- **Rennmodus:** Startaufstellung mit beliebig vielen Autos, 1 bis 20 Runden.
+- Jedes Auto ist entweder **du** oder ein **KI-Fahrer** in vier Stufen (Rookie, Profi, Ass, Legende). Die KI variiert das Tempo, bremst in Kurven, wechselt die Spur und hält das Rennen spannend.
+- **Startampel auf den Autos:** Die Lichter zählen rot, rot, gelb, grün herunter, dazu eine große Ampel auf dem Handy.
+- Live-Rangliste mit Runden, letzter und bester Rundenzeit, Live-Karte (wenn gescannt).
+- **Podium** mit Gold, Silber, Bronze, Gesamtzeiten und Revanche-Knopf. Der Sieger blinkt gold.
+
 ## 0.3.0
 - **Streckenscan:** Ein Auto fährt langsam eine Runde, erkennt jedes Teil (Gerade, Kurve links/rechts, Start) und zeichnet daraus eine Karte. Die Strecke wird gespeichert.
 - **Live-Karte:** Neon-Rennstrecke mit Start-/Zielflagge, alle verbundenen Autos fahren als leuchtende Punkte mit.
