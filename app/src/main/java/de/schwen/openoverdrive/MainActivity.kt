@@ -13,7 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import de.schwen.openoverdrive.fleet.Fleet
-import de.schwen.openoverdrive.ui.screens.ComingSoonScreen
+import de.schwen.openoverdrive.ui.screens.BattleScreen
 import de.schwen.openoverdrive.ui.screens.DriveScreen
 import de.schwen.openoverdrive.ui.screens.GarageScreen
 import de.schwen.openoverdrive.ui.screens.HomeScreen
@@ -56,7 +56,7 @@ fun AppNav(navController: NavHostController = rememberNavController()) {
         composable("garage") { GarageScreen(onBack = back, onDrive = { navController.navigate("drive") }) }
         composable("drive") { DriveScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("race") { RaceScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
-        composable("battle") { ComingSoonScreen("Battle", "Virtuelle Waffen, Schilde und Treffer mit Lichteffekten.", back) }
+        composable("battle") { BattleScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("track") { TrackScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("workshop") { LegacyNav(onExit = back) }
     }

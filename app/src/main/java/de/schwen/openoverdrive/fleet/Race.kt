@@ -11,8 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.sin
-import kotlin.random.Random
 
 /** Driver personalities for computer-controlled cars. */
 enum class BotLevel(val label: String, val baseSpeed: Int, val curveFactor: Float, val laneChangeEveryMs: LongRange, val aggression: Float) {
@@ -140,35 +138,12 @@ object Race {
         _state.update { State(racers = it.racers.map { r -> r.copy(finishedAtMs = null, place = null) }, laps = it.laps) }
     }
 
-    /** Computer driver: varies speed, slows in curves, changes lanes, rubber-bands to keep races close. */
-    private fun launchBot(address: String, level: BotLevel): Job = scope.launch {
-        val rnd = Random(address.hashCode())
-        var nextLaneChange = System.currentTimeMillis() + rnd.nextLong(level.laneChangeEveryMs.first, level.laneChangeEveryMs.last)
-        var t = 0.0
-        while (isActive) {
-            val car = Fleet.cars.value[address] ?: break
-            val inCurve = car.pieceId?.let { PieceIds.kindOf(it) == PieceKind.CURVE } ?: false
-            var speed = level.baseSpeed * (1.0 + 0.08 * sin(t)).toFloat()
-            if (inCurve) speed *= level.curveFactor
-            // Rubber band: compare against the best human.
-            val humans = _state.value.humans
-            if (humans.isNotEmpty()) {
-                val myProgress = TrackTracker.progress.value[address]?.totalPieces ?: 0
-                val best = humans.maxOf { TrackTracker.progress.value[it.address]?.totalPieces ?: 0 }
-                val lead = myProgress - best
-                if (lead > 6) speed *= 0.82f
-                if (lead < -6) speed *= 1.0f + 0.15f * level.aggression
-            }
-            Fleet.setSpeed(address, speed.toInt().coerceIn(300, 1400), 1200)
-            val now = System.currentTimeMillis()
-            if (now >= nextLaneChange) {
-                val lane = car.laneIndex ?: 1
-                val dir = if (lane <= 0) 1 else if (lane >= Lanes.offsets.size - 1) -1 else if (rnd.nextBoolean()) 1 else -1
-                Fleet.shiftLane(address, dir)
-                nextLaneChange = now + rnd.nextLong(level.laneChangeEveryMs.first, level.laneChangeEveryMs.last)
-            }
-            t += 0.35
-            delay(450)
+    private fun launchBot(address: String, level: BotLevel): Job = BotDriver.launch(scope, address, level) {
+        val humans = _state.value.humans
+        if (humans.isEmpty()) null else {
+            val mine = TrackTracker.progress.value[address]?.totalPieces ?: 0
+            val best = humans.maxOf { TrackTracker.progress.value[it.address]?.totalPieces ?: 0 }
+            mine - best
         }
     }
 }
