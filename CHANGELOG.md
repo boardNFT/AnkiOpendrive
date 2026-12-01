@@ -3,6 +3,14 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 0.5.0
+- **Battle-Modus** mit eigenem Waffenarsenal: Pulse, Railgun, EMP, Schild und Turbo. Energie lädt sich laufend auf, jede Waffe hat eine Abklingzeit.
+- Treffer sind auf der Strecke spürbar: Das getroffene Auto blinkt rot und wird kurz langsamer. Beim K.O. bleibt es stehen und kommt nach 4 Sekunden zurück.
+- KI-Kämpfer schießen, schützen sich und zünden den Turbo je nach Stufe.
+- Lebens- und Energiebalken, K.O.-Zähler, Kampf-Ticker, Handy vibriert bei Treffern, Siegerbildschirm.
+- Mit gescannter Strecke trifft man nur Autos, die wirklich vor einem fahren.
+- KI-Fahrer für Rennen und Battle teilen sich jetzt eine gemeinsame Fahrlogik.
+
 ## 0.4.0
 - **Rennmodus:** Startaufstellung mit beliebig vielen Autos, 1 bis 20 Runden.
 - Jedes Auto ist entweder **du** oder ein **KI-Fahrer** in vier Stufen (Rookie, Profi, Ass, Legende). Die KI variiert das Tempo, bremst in Kurven, wechselt die Spur und hält das Rennen spannend.

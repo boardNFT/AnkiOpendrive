@@ -258,15 +258,41 @@ object Fleet {
 
     private fun send(address: String, packet: ByteArray) = links[address]?.send(packet)
 
+    /** Speed the driver (human or bot) asked for, before game effects. */
+    private val requestedSpeed = ConcurrentHashMap<String, Int>()
+    private data class SpeedEffect(val factor: Float, val untilMs: Long)
+    private val effects = ConcurrentHashMap<String, SpeedEffect>()
+
     fun setSpeed(address: String, speedMmps: Int, accel: Int = 1500) {
+        requestedSpeed[address] = speedMmps
+        val effect = effects[address]?.takeIf { it.untilMs > System.currentTimeMillis() }
+        val effective = (speedMmps * (effect?.factor ?: 1f)).toInt()
         val st = _cars.value[address]
         val useV4 = (st?.firmware ?: Int.MAX_VALUE) >= 12385
-        val clamped = speedMmps.coerceIn(0, 1500)
+        val clamped = effective.coerceIn(0, 1500)
         send(address, if (useV4) VehicleMsg.setSpeedV4(clamped, accel) else VehicleMsg.setSpeed(clamped, accel))
         patch(address) { it.copy(targetSpeedMmps = clamped) }
     }
 
+    /** Temporarily scale a car's speed (hit = slower, turbo = faster), then restore what the driver wants. */
+    fun applySpeedEffect(address: String, factor: Float, durationMs: Long) {
+        val until = System.currentTimeMillis() + durationMs
+        effects[address] = SpeedEffect(factor, until)
+        setSpeed(address, requestedSpeed[address] ?: 0, 6000)
+        scope.launch {
+            delay(durationMs + 30)
+            val e = effects[address]
+            if (e != null && e.untilMs <= System.currentTimeMillis()) {
+                effects.remove(address)
+                setSpeed(address, requestedSpeed[address] ?: 0, 2500)
+            }
+        }
+    }
+
+    fun clearEffects() = effects.clear()
+
     fun brake(address: String) {
+        requestedSpeed[address] = 0
         val link = links[address] ?: return
         scope.launch { runCatching { link.sendNow(VehicleMsg.setSpeed(0, 6000)) } }
         patch(address) { it.copy(targetSpeedMmps = 0) }
