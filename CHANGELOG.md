@@ -3,6 +3,11 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 0.6.0
+- **Zeitfahren:** Live-Rundenuhr, Abstand zum Rekord in Grün/Rot, letzte und beste Runde. Rekorde werden pro Auto und Strecke gespeichert, bei neuem Rekord blinkt das Auto gold.
+- **Einstellungen:** Höchstgeschwindigkeit (z. B. für Kinder), federndes Gas (Loslassen = Bremsen), Neigungssteuerung (Handy kippen = Spurwechsel), Vibration.
+- Behoben: Im Rennen reagierte der Gasregler nach dem Countdown teilweise nicht.
+
 ## 0.5.0
 - **Battle-Modus** mit eigenem Waffenarsenal: Pulse, Railgun, EMP, Schild und Turbo. Energie lädt sich laufend auf, jede Waffe hat eine Abklingzeit.
 - Treffer sind auf der Strecke spürbar: Das getroffene Auto blinkt rot und wird kurz langsamer. Beim K.O. bleibt es stehen und kommt nach 4 Sekunden zurück.
