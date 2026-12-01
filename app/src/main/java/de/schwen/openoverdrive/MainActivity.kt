@@ -17,6 +17,7 @@ import de.schwen.openoverdrive.ui.screens.ComingSoonScreen
 import de.schwen.openoverdrive.ui.screens.DriveScreen
 import de.schwen.openoverdrive.ui.screens.GarageScreen
 import de.schwen.openoverdrive.ui.screens.HomeScreen
+import de.schwen.openoverdrive.ui.screens.TrackScreen
 import de.schwen.openoverdrive.ui.theme.OpendriveTheme
 import feature.discovery.DiscoveryScreen
 
@@ -55,7 +56,7 @@ fun AppNav(navController: NavHostController = rememberNavController()) {
         composable("drive") { DriveScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("race") { ComingSoonScreen("Rennen", "Rundenrennen mit Zeiten und Podium für alle verbundenen Autos.", back) }
         composable("battle") { ComingSoonScreen("Battle", "Virtuelle Waffen, Schilde und Treffer mit Lichteffekten.", back) }
-        composable("track") { ComingSoonScreen("Strecke", "Strecke abfahren lassen und als Live-Karte anzeigen.", back) }
+        composable("track") { TrackScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("workshop") { LegacyNav(onExit = back) }
     }
 }

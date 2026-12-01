@@ -8,5 +8,7 @@ class OpenOverdriveApp : Application() {
         super.onCreate()
         BleProvider.init(this)
         de.schwen.openoverdrive.fleet.Fleet.init(this)
+        de.schwen.openoverdrive.fleet.TrackStore.init(this)
+        de.schwen.openoverdrive.fleet.TrackTracker.start()
     }
 }
