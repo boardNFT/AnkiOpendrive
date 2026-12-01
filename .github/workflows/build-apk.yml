@@ -26,23 +26,31 @@ jobs:
       - name: Build installable APK
         run: ./gradlew :app:assembleInternal --stacktrace
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/internal/app-internal.apk AnkiOpendrive.apk
+      - name: Name APK with version
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/internal/app-internal.apk "AnkiOpendrive-$VERSION.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AnkiOpendrive-apk
-          path: AnkiOpendrive.apk
+          name: AnkiOpendrive-${{ env.VERSION }}
+          path: AnkiOpendrive-${{ env.VERSION }}.apk
 
-      # On main: publish to a rolling "test-build" release so the APK can be
-      # downloaded directly on the phone.
-      - name: Publish test build
+      # On main: publish one release per version (v0.1.1, v0.2.0, ...).
+      # Pushing again without a version bump replaces that version's APK.
+      - name: Publish release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete test-build --yes --cleanup-tag || true
-          gh release create test-build AnkiOpendrive.apk \
-            --prerelease \
-            --title "Test-Build #${{ github.run_number }}" \
-            --notes "Automatischer Test-Build von ${GITHUB_SHA::7}. APK auf dem Handy herunterladen und installieren."
+          TAG="v$VERSION"
+          FILE="AnkiOpendrive-$VERSION.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$FILE" --clobber
+          else
+            gh release create "$TAG" "$FILE" \
+              --prerelease \
+              --title "AnkiOpendrive $VERSION" \
+              --notes "Test-Version $VERSION (Build #${{ github.run_number }}, ${GITHUB_SHA::7}). APK auf dem Handy herunterladen und installieren."
+          fi
