@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.BluetoothSearching
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.LinkOff
+import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -118,6 +119,14 @@ fun GarageScreen(onBack: () -> Unit, onDrive: () -> Unit) {
                         GhostButton("Alle verbinden", icon = Icons.Outlined.Link, modifier = Modifier.weight(1f)) { Fleet.connectAll() }
                         GhostButton("Alle trennen", icon = Icons.Outlined.LinkOff, color = Neon.Magenta, modifier = Modifier.weight(1f)) { Fleet.disconnectAll() }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    val hasDemo = list.any { de.schwen.openoverdrive.fleet.Sim.isSim(it.address) }
+                    GhostButton(
+                        if (hasDemo) "Demo-Autos entfernen" else "Demo-Modus: 3 virtuelle Autos",
+                        icon = Icons.Outlined.SportsEsports,
+                        color = Neon.Violet,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { if (hasDemo) Fleet.removeDemoCars() else Fleet.addDemoCars() }
                     Spacer(Modifier.height(12.dp))
                     if (list.isEmpty()) {
                         EmptyGarage(Modifier.weight(1f))
@@ -165,7 +174,7 @@ private fun CarCard(car: CarState) {
             Column(Modifier.weight(1f)) {
                 Text(car.displayName, style = MaterialTheme.typography.titleLarge, color = Neon.Text)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(model?.series ?: "Unbekannt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
+                    Text(if (de.schwen.openoverdrive.fleet.Sim.isSim(car.address)) "Demo · virtuell" else model?.series ?: "Unbekannt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
                     Spacer(Modifier.width(8.dp))
                     SignalBars(car.rssi)
                     Spacer(Modifier.width(8.dp))
