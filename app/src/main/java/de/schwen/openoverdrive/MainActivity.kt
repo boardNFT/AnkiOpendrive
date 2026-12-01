@@ -16,6 +16,7 @@ import de.schwen.openoverdrive.fleet.Battle
 import de.schwen.openoverdrive.fleet.Fleet
 import de.schwen.openoverdrive.fleet.Race
 import de.schwen.openoverdrive.ui.screens.BattleScreen
+import de.schwen.openoverdrive.ui.screens.CareerScreen
 import de.schwen.openoverdrive.ui.screens.DriveScreen
 import de.schwen.openoverdrive.ui.screens.GarageScreen
 import de.schwen.openoverdrive.ui.screens.HomeScreen
@@ -67,6 +68,7 @@ fun AppNav(navController: NavHostController = rememberNavController()) {
         composable("garage") { GarageScreen(onBack = back, onDrive = { navController.navigate("drive") }) }
         composable("drive") { DriveScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("race") { RaceScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
+        composable("career") { CareerScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("battle") { BattleScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("track") { TrackScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("trial") { TimeTrialScreen(onBack = back, onGarage = { navController.navigate("garage") }) }

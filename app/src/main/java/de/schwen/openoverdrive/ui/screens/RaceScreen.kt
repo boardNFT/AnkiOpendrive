@@ -195,7 +195,7 @@ private fun RaceSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
 
 @OptIn(FlowPreview::class)
 @Composable
-private fun RaceLive(race: Race.State, cars: Map<String, CarState>) {
+internal fun RaceLive(race: Race.State, cars: Map<String, CarState>) {
     val progress by TrackTracker.progress.collectAsState()
     val track by TrackStore.track.collectAsState()
     val haptic = LocalHapticFeedback.current
@@ -304,7 +304,7 @@ private fun CountdownOverlay(n: Int) {
     }
 }
 
-private fun placeColor(place: Int): Color = when (place) {
+internal fun placeColor(place: Int): Color = when (place) {
     1 -> Color(0xFFFFD54A)
     2 -> Color(0xFFCBD5E1)
     3 -> Color(0xFFE59E6B)
