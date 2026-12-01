@@ -3,6 +3,11 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 1.0.0
+- **Erste Schritte:** Auf der Startseite erklärt eine kurze Anleitung in vier Schritten, wie man loslegt. Mit „Verstanden“ ausblenden, in den Einstellungen wieder einschalten.
+- Einstellungen: Rekorde löschen und Karriere zurücksetzen. Anzeige der gesammelten Karriere-Sterne.
+- README auf Deutsch mit Überblick über alle Modi.
+
 ## 0.9.0
 - **Karriere-Modus:** Neuer Menüpunkt „Karriere“ mit drei Ligen (Garagen-Liga, Neon-Cup, Mitternachtsserie) und je einem eigenen Rivalen (Funke, Vex, Nox). Neun Missionen gegen KI-Autos, die immer schwerer werden.
 - Pro Mission bis zu drei Sterne: Ziel erreicht, Sieg, Sieg mit mindestens 2 Sekunden Vorsprung. Jede geschaffte Mission schaltet die nächste frei. Fortschritt wird gespeichert.

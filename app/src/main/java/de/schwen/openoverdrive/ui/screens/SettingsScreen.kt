@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import de.schwen.openoverdrive.fleet.Career
 import de.schwen.openoverdrive.fleet.Records
 import de.schwen.openoverdrive.fleet.Settings
 import de.schwen.openoverdrive.fleet.TrackStore
@@ -58,13 +59,21 @@ fun SettingsScreen(onBack: () -> Unit, versionName: String) {
                 ToggleCard("Neigungssteuerung", "Handy nach links oder rechts kippen wechselt die Spur.", s.tiltSteering) { v -> Settings.update { it.copy(tiltSteering = v) } }
                 ToggleCard("Soundeffekte", "Startpiepen, Rundengong, Waffen- und Treffergeräusche.", s.sound) { v -> Settings.update { it.copy(sound = v) } }
                 ToggleCard("Vibration", "Spürbares Feedback bei Spurwechsel und Treffern.", s.haptics) { v -> Settings.update { it.copy(haptics = v) } }
+                ToggleCard("Erste-Schritte-Anleitung", "Kurze Anleitung oben auf der Startseite anzeigen.", s.showGuide) { v -> Settings.update { it.copy(showGuide = v) } }
                 SectionTitle("Daten")
                 NeonCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
+                        val careerStars by Career.stars.collectAsState()
                         Text("${records.size} Rundenrekorde gespeichert", color = Neon.Text, style = MaterialTheme.typography.titleMedium)
+                        Text("Karriere: ${careerStars.values.sum()} von ${Career.maxStars} Sternen", color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             GhostButton("Strecke löschen", color = Neon.Magenta) { TrackStore.clear() }
+                            GhostButton("Rekorde löschen", color = Neon.Magenta) { Records.clear() }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            GhostButton("Karriere zurücksetzen", color = Neon.Magenta) { Career.resetProgress() }
                         }
                     }
                 }

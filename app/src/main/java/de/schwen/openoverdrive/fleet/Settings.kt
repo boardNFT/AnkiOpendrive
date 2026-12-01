@@ -11,6 +11,7 @@ data class AppSettings(
     val tiltSteering: Boolean = false,
     val haptics: Boolean = true,
     val sound: Boolean = true,
+    val showGuide: Boolean = true,
 )
 
 /** Persistent user settings. */
@@ -29,6 +30,7 @@ object Settings {
             tiltSteering = p.getBoolean("tiltSteering", false),
             haptics = p.getBoolean("haptics", true),
             sound = p.getBoolean("sound", true),
+            showGuide = p.getBoolean("showGuide", true),
         )
         Fleet.maxSpeed.value = _s.value.maxSpeed
         Sfx.enabled = _s.value.sound
@@ -45,6 +47,7 @@ object Settings {
             ?.putBoolean("tiltSteering", n.tiltSteering)
             ?.putBoolean("haptics", n.haptics)
             ?.putBoolean("sound", n.sound)
+            ?.putBoolean("showGuide", n.showGuide)
             ?.apply()
     }
 }
@@ -65,6 +68,11 @@ object Records {
     fun key(car: CarState): String = "${car.modelId ?: car.address}@${TrackStore.track.value?.size ?: 0}"
 
     fun best(car: CarState): Long? = _records.value[key(car)]
+
+    fun clear() {
+        _records.value = emptyMap()
+        ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.clear()?.apply()
+    }
 
     /** Returns true if [lapMs] is a new record. */
     fun submit(car: CarState, lapMs: Long): Boolean {
