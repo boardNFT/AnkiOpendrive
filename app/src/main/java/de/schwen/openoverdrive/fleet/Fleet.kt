@@ -42,6 +42,7 @@ data class CarState(
     val link: LinkStatus = LinkStatus.IDLE,
     val batteryPct: Int? = null,
     val onCharger: Boolean? = null,
+    val onTrack: Boolean? = null,
     val lowBattery: Boolean = false,
     val firmware: Int? = null,
     val speedMmps: Int = 0,
@@ -217,7 +218,10 @@ object Fleet {
         jobs += scope.launch { link.status.collect { s -> patch(address) { it.copy(link = s) } } }
         jobs += scope.launch { link.incoming.collect { bytes -> onPacket(address, bytes) } }
         linkJobs[address] = jobs
-        link.onUnexpectedDisconnect = { scope.launch { reconnect(address) } }
+        link.onUnexpectedDisconnect = {
+            _cars.value[address]?.let { Workshop.onDrop(it) }
+            scope.launch { reconnect(address) }
+        }
         patch(address) { it.copy(connectAttempts = it.connectAttempts + 1) }
         scope.launch {
             // Samsung stacks often fail the first attempt (GATT 133); one quiet retry helps a lot.
@@ -304,7 +308,7 @@ object Fleet {
                     )
                 }
                 is VehicleMessage.Version -> base.copy(firmware = msg.version)
-                is VehicleMessage.CarStatus -> base.copy(onCharger = msg.onCharger, lowBattery = msg.lowBattery)
+                is VehicleMessage.CarStatus -> base.copy(onCharger = msg.onCharger, lowBattery = msg.lowBattery, onTrack = msg.onTrack)
                 is VehicleMessage.PositionUpdate -> base.copy(
                     speedMmps = msg.speedMmPerSec,
                     pieceId = msg.roadPieceId,
