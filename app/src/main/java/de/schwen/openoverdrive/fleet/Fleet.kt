@@ -53,6 +53,20 @@ data class CarState(
     val packets: Long = 0,
     val lightColor: Long = 0xFF22D3EE,
     val headlights: Boolean = true,
+    /** Raw battery reading in millivolts (null if the car reports percent only). */
+    val batteryMv: Int? = null,
+    /** Battery samples (time, mV) for the workshop chart. */
+    val batteryLog: List<Pair<Long, Int>> = emptyList(),
+    /** Flags from the advertisement, readable even when the car will not connect. */
+    val advLowBattery: Boolean? = null,
+    val advFullBattery: Boolean? = null,
+    val advOnCharger: Boolean? = null,
+    val advVersion: Int? = null,
+    val connectAttempts: Int = 0,
+    val connectFailures: Int = 0,
+    val drops: Int = 0,
+    val lastError: String? = null,
+    val lastConnectMs: Long? = null,
 ) {
     val model: CarModel? get() = CarCatalog.byId(modelId)
     val displayName: String get() = model?.name ?: advertisedName?.takeIf { it.isNotBlank() } ?: "Fahrzeug ${address.takeLast(5)}"
@@ -143,16 +157,43 @@ object Fleet {
         val address = result.device?.address ?: return
         val modelId = parseModelId(result)
         val name = runCatching { result.scanRecord?.deviceName ?: result.device?.name }.getOrNull()
+        val adv = parseAdvState(result.scanRecord?.bytes)
         val now = System.currentTimeMillis()
         _cars.update { map ->
             val old = map[address] ?: CarState(address = address)
             map + (address to old.copy(
+                advLowBattery = adv?.let { (it.first and 0x20) != 0 } ?: old.advLowBattery,
+                advFullBattery = adv?.let { (it.first and 0x10) != 0 } ?: old.advFullBattery,
+                advOnCharger = adv?.let { (it.first and 0x40) != 0 } ?: old.advOnCharger,
+                advVersion = adv?.second ?: old.advVersion,
                 modelId = modelId ?: old.modelId,
                 advertisedName = name?.trim() ?: old.advertisedName,
                 rssi = result.rssi,
                 lastSeenMs = now,
             ))
         }
+    }
+
+    /**
+     * Anki cars put a status byte in front of their name: bit 0x10 full battery,
+     * 0x20 low battery, 0x40 on charger; then a 16-bit firmware version.
+     * Returns (state, version) or null.
+     */
+    private fun parseAdvState(raw: ByteArray?): Pair<Int, Int>? {
+        raw ?: return null
+        var i = 0
+        while (i < raw.size) {
+            val len = raw[i].toInt() and 0xFF
+            if (len == 0 || i + len >= raw.size) break
+            val type = raw[i + 1].toInt() and 0xFF
+            if ((type == 0x08 || type == 0x09) && len >= 4) {
+                val state = raw[i + 2].toInt() and 0xFF
+                val version = (raw[i + 3].toInt() and 0xFF) or ((raw[i + 4].toInt() and 0xFF) shl 8)
+                return state to version
+            }
+            i += len + 1
+        }
+        return null
     }
 
     private fun parseModelId(result: ScanResult): Int? {
@@ -177,9 +218,17 @@ object Fleet {
         jobs += scope.launch { link.incoming.collect { bytes -> onPacket(address, bytes) } }
         linkJobs[address] = jobs
         link.onUnexpectedDisconnect = { scope.launch { reconnect(address) } }
+        patch(address) { it.copy(connectAttempts = it.connectAttempts + 1) }
         scope.launch {
             // Samsung stacks often fail the first attempt (GATT 133); one quiet retry helps a lot.
-            if (link.connect() || run { delay(700); link.connect() }) onReady(address, link)
+            val ok = link.connect() || run { delay(700); link.connect() }
+            patch(address) {
+                it.copy(
+                    connectFailures = it.connectFailures + if (ok) 0 else 1,
+                    lastError = link.lastError, lastConnectMs = link.lastConnectMs ?: it.lastConnectMs, drops = link.drops,
+                )
+            }
+            if (ok) onReady(address, link)
         }
     }
 
@@ -188,9 +237,9 @@ object Fleet {
         for (attempt in 1..4) {
             delay(800L * attempt)
             if (link.status.value != LinkStatus.RECONNECTING) return
-            if (link.connect()) { onReady(address, link); return }
+            if (link.connect()) { patch(address) { it.copy(drops = link.drops, lastError = null) }; onReady(address, link); return }
         }
-        patch(address) { it.copy(link = LinkStatus.FAILED) }
+        patch(address) { it.copy(link = LinkStatus.FAILED, drops = link.drops, lastError = link.lastError ?: "Verbindung verloren, Neuverbinden fehlgeschlagen") }
     }
 
     private suspend fun onReady(address: String, link: CarLink) {
@@ -226,6 +275,13 @@ object Fleet {
         }
     }
 
+    /** Ask a car for its battery right now (the workshop polls this). */
+    fun requestBattery(address: String) {
+        send(address, VehicleMsg.batteryRequest())
+    }
+
+    fun clearBatteryLog(address: String) = patch(address) { it.copy(batteryLog = emptyList()) }
+
     fun connectAll() = _cars.value.values.filter { !it.isReady }.forEach { connect(it.address) }
     fun disconnectAll() = _cars.value.values.filter { it.link != LinkStatus.IDLE }.forEach { disconnect(it.address) }
 
@@ -239,7 +295,14 @@ object Fleet {
         patch(address) { s ->
             val base = s.copy(packets = s.packets + 1)
             when (msg) {
-                is VehicleMessage.BatteryLevel -> base.copy(batteryPct = msg.percent)
+                is VehicleMessage.BatteryLevel -> {
+                    val mv = msg.raw.takeIf { it in 2500..5000 }
+                    base.copy(
+                        batteryPct = msg.percent,
+                        batteryMv = mv ?: base.batteryMv,
+                        batteryLog = if (mv != null) (base.batteryLog + (now to mv)).takeLast(300) else base.batteryLog,
+                    )
+                }
                 is VehicleMessage.Version -> base.copy(firmware = msg.version)
                 is VehicleMessage.CarStatus -> base.copy(onCharger = msg.onCharger, lowBattery = msg.lowBattery)
                 is VehicleMessage.PositionUpdate -> base.copy(

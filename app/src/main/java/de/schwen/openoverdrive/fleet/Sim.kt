@@ -39,6 +39,7 @@ object Sim {
         var rightCm = 0.0
         var sinceReport = 0L
         var reverse = false
+        var restMv = 4120.0
     }
 
     private val cars = ConcurrentHashMap<String, Car>()
@@ -89,6 +90,7 @@ object Sim {
         val maxOff = (450.0 * dt).toFloat()
         c.offset += if (abs(dOff) <= maxOff) dOff else maxOff * sign(dOff)
 
+        c.restMv = (c.restMv - c.speed * dt * 0.004).coerceAtLeast(3500.0)
         val pieceId = pieces[c.piece]
         val dist = c.speed * dt
         c.pos += dist
@@ -147,7 +149,12 @@ object Sim {
                 // A U-turn on a one-way demo oval: just a quick stop-and-go.
                 c.speed = 0.0
             }
-            MsgId.C2V_BATTERY_REQ -> Fleet.onMessage(address, VehicleMessage.BatteryLevel(3990))
+            MsgId.C2V_BATTERY_REQ -> {
+                // Voltage sags under load like a real LiPo; the "Thermo" demo car has a tired battery.
+                val sag = c.speed * if (address.endsWith(":10")) 0.32 else 0.12
+                val noise = (Math.random() - 0.5) * 12
+                Fleet.onMessage(address, VehicleMessage.BatteryLevel((c.restMv - sag + noise).toInt()))
+            }
             else -> {}
         }
     }

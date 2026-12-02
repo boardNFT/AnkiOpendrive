@@ -129,7 +129,7 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                 HomeTile("Zeitfahren", "Jag deine Bestzeit", Icons.Outlined.Timer, Neon.Lime, "trial"),
                 HomeTile("Strecke", "Scannen & Live-Karte", Icons.Outlined.Map, Neon.Green, "track"),
                 HomeTile("Einstellungen", "Tempo, Neigung, Gas", Icons.Outlined.Settings, Neon.Cyan, "settings"),
-                HomeTile("Werkstatt", "Diagnose & Klassik-Modus", Icons.Outlined.Build, Neon.Muted, "workshop"),
+                HomeTile("Werkstatt", "Auto & Akku prüfen", Icons.Outlined.Build, Neon.Lime, "workshop"),
             )
             tiles.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

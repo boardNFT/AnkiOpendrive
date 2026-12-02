@@ -3,6 +3,13 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 1.1.0
+- **Neue Werkstatt** (ersetzt den alten Klassik-Modus): Ein verbundenes Auto auswählen und alles auf einem Bildschirm prüfen. Räder drehen lassen (Regler und Langsam/Mittel/Schnell), Spur links/rechts, Wenden, Stopp, Lichtfarbe, Scheinwerfer und Blinken.
+- **Akku-Analyse:** Spannung in Volt live mit Verlaufskurve. Neuer Belastungstest (30 s): misst im Stand, unter Fahrt und danach und sagt, ob der Akku in Ordnung, schwach, verschlissen oder leer ist.
+- **Verbindungs-Diagnose:** Signalstärke, Versuche, Fehlschläge, Abbrüche und der letzte Fehler in Klartext. Akku- und Lader-Status aus dem Funksignal, auch wenn sich das Auto gar nicht verbinden lässt. Dazu Tipps für Autos, die nicht auftauchen.
+- Garage: Verbinden/Trennen sind jetzt kleine runde Knöpfe und überdecken die Akku-Anzeige nicht mehr.
+- Demo-Autos haben einen simulierten Akku. Thermo hat absichtlich einen schwachen Akku zum Ausprobieren des Tests.
+
 ## 1.0.0
 - **Erste Schritte:** Auf der Startseite erklärt eine kurze Anleitung in vier Schritten, wie man loslegt. Mit „Verstanden“ ausblenden, in den Einstellungen wieder einschalten.
 - Einstellungen: Rekorde löschen und Karriere zurücksetzen. Anzeige der gesammelten Karriere-Sterne.
