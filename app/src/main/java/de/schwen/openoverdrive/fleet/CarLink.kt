@@ -65,6 +65,18 @@ class CarLink(
     private var writerJob: Job? = null
     @Volatile private var userWantsConnection = false
 
+    /** Plain-language reason of the last failed connect, for the workshop diagnosis. */
+    @Volatile var lastError: String? = null
+        private set
+    /** Last GATT status code seen on a disconnect (133 = typical Android/Samsung stack error). */
+    @Volatile var lastGattStatus: Int? = null
+        private set
+    /** Duration of the last successful connect in ms. */
+    @Volatile var lastConnectMs: Long? = null
+        private set
+    @Volatile var drops: Int = 0
+        private set
+
     /** Called after an unexpected drop so the owner can reconnect. */
     var onUnexpectedDisconnect: (() -> Unit)? = null
 
@@ -73,6 +85,7 @@ class CarLink(
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 connectedSignal?.complete(true)
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                if (status != BluetoothGatt.GATT_SUCCESS) lastGattStatus = status
                 connectedSignal?.complete(false)
                 servicesSignal?.complete(false)
                 descriptorSignal?.complete(false)
@@ -80,6 +93,7 @@ class CarLink(
                 val wasReady = _status.value == LinkStatus.READY
                 closeGatt()
                 if (userWantsConnection && wasReady) {
+                    drops++
                     _status.value = LinkStatus.RECONNECTING
                     onUnexpectedDisconnect?.invoke()
                 } else if (!userWantsConnection) {
@@ -120,8 +134,11 @@ class CarLink(
     suspend fun connect(): Boolean {
         userWantsConnection = true
         if (_status.value != LinkStatus.RECONNECTING) _status.value = LinkStatus.CONNECTING
-        val ok = runCatching { connectOnce() }.getOrDefault(false)
+        val t0 = System.currentTimeMillis()
+        val ok = runCatching { connectOnce() }.getOrElse { lastError = "Fehler: ${it.message}"; false }
         if (ok) {
+            lastError = null
+            lastConnectMs = System.currentTimeMillis() - t0
             _status.value = LinkStatus.READY
         } else {
             closeGatt()
@@ -132,25 +149,28 @@ class CarLink(
 
     private suspend fun connectOnce(): Boolean {
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-        val device = manager.adapter?.getRemoteDevice(address) ?: return false
+        val device = manager.adapter?.getRemoteDevice(address) ?: return fail("Bluetooth ist aus")
         closeGatt()
+        lastGattStatus = null
         connectedSignal = CompletableDeferred()
         gatt = if (Build.VERSION.SDK_INT >= 23) {
             device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
         } else {
             device.connectGatt(context, false, callback)
         }
-        val g = gatt ?: return false
-        if (withTimeoutOrNull(10_000) { connectedSignal?.await() } != true) return false
+        val g = gatt ?: return fail("Verbindung konnte nicht gestartet werden")
+        if (withTimeoutOrNull(10_000) { connectedSignal?.await() } != true) {
+            return fail(if (lastGattStatus != null) "Auto antwortet nicht (Code $lastGattStatus)" else "Auto antwortet nicht (Zeitüberschreitung)")
+        }
 
         delay(150) // give the stack a moment, helps on Samsung devices
         servicesSignal = CompletableDeferred()
-        if (!g.discoverServices()) return false
-        if (withTimeoutOrNull(8_000) { servicesSignal?.await() } != true) return false
+        if (!g.discoverServices()) return fail("Dienste konnten nicht abgefragt werden")
+        if (withTimeoutOrNull(8_000) { servicesSignal?.await() } != true) return fail("Verbunden, aber Auto-Dienst fehlt")
 
-        val r = readChar ?: return false
+        val r = readChar ?: return fail("Verbunden, aber Auto-Dienst fehlt")
         g.setCharacteristicNotification(r, true)
-        val cccd = r.getDescriptor(CCCD) ?: return false
+        val cccd = r.getDescriptor(CCCD) ?: return fail("Benachrichtigungen nicht verfügbar")
         repeat(3) {
             descriptorSignal = CompletableDeferred()
             val started = if (Build.VERSION.SDK_INT >= 33) {
@@ -167,8 +187,10 @@ class CarLink(
             }
             delay(200)
         }
-        return false
+        return fail("Auto nimmt keine Befehle an")
     }
+
+    private fun fail(reason: String): Boolean { lastError = reason; return false }
 
     private fun startWriter() {
         writerJob?.cancel()

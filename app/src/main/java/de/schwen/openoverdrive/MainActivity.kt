@@ -24,6 +24,7 @@ import de.schwen.openoverdrive.ui.screens.RaceScreen
 import de.schwen.openoverdrive.ui.screens.SettingsScreen
 import de.schwen.openoverdrive.ui.screens.TimeTrialScreen
 import de.schwen.openoverdrive.ui.screens.TrackScreen
+import de.schwen.openoverdrive.ui.screens.WorkshopScreen
 import de.schwen.openoverdrive.ui.theme.OpendriveTheme
 import feature.discovery.DiscoveryScreen
 
@@ -73,7 +74,7 @@ fun AppNav(navController: NavHostController = rememberNavController()) {
         composable("track") { TrackScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("trial") { TimeTrialScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("settings") { SettingsScreen(onBack = back, versionName = versionName) }
-        composable("workshop") { LegacyNav(onExit = back) }
+        composable("workshop") { WorkshopScreen(onBack = back) }
     }
 }
 

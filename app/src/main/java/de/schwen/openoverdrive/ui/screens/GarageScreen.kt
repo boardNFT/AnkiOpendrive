@@ -9,6 +9,11 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -172,10 +177,10 @@ private fun CarCard(car: CarState) {
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(car.displayName, style = MaterialTheme.typography.titleLarge, color = Neon.Text)
+                Text(car.displayName, style = MaterialTheme.typography.titleLarge, color = Neon.Text, maxLines = 1)
+                Text(if (de.schwen.openoverdrive.fleet.Sim.isSim(car.address)) "Demo · virtuell" else model?.series ?: "Unbekannt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted, maxLines = 1)
+                Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (de.schwen.openoverdrive.fleet.Sim.isSim(car.address)) "Demo · virtuell" else model?.series ?: "Unbekannt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
-                    Spacer(Modifier.width(8.dp))
                     SignalBars(car.rssi)
                     Spacer(Modifier.width(8.dp))
                     if (car.isReady) BatteryPill(car.batteryPct, car.onCharger)
@@ -194,11 +199,29 @@ private fun CarCard(car: CarState) {
                 LinkStatus.CONNECTING, LinkStatus.RECONNECTING ->
                     CircularProgressIndicator(color = Neon.Amber, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
                 LinkStatus.READY ->
-                    GhostButton("Trennen", color = Neon.Magenta) { Fleet.disconnect(car.address) }
+                    RoundAction(Icons.Outlined.LinkOff, "Trennen", Neon.Magenta) { Fleet.disconnect(car.address) }
                 else ->
-                    GhostButton("Verbinden") { Fleet.connect(car.address) }
+                    RoundAction(Icons.Outlined.Link, "Verbinden", Neon.Cyan) { Fleet.connect(car.address) }
             }
         }
+    }
+}
+
+/** Compact round icon button with a tiny label, so it never squeezes the card content. */
+@Composable
+private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(color.copy(alpha = 0.15f))
+                .border(1.5.dp, color, CircleShape)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) { Icon(icon, contentDescription = label, tint = color, modifier = Modifier.size(22.dp)) }
+        Spacer(Modifier.height(2.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
     }
 }
 
