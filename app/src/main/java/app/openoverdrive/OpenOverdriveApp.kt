@@ -12,6 +12,7 @@ class OpenOverdriveApp : Application() {
         de.schwen.openoverdrive.fleet.Settings.init(this)
         de.schwen.openoverdrive.fleet.Records.init(this)
         de.schwen.openoverdrive.fleet.Career.init(this)
+        de.schwen.openoverdrive.fleet.BatteryHistory.init(this)
         de.schwen.openoverdrive.fleet.TrackTracker.start()
     }
 }

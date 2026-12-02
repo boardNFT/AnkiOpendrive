@@ -3,6 +3,13 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 1.2.0
+- **Belastungstest nur abseits vom Lader:** Steht das Auto auf dem Ladegerät, ist der Test gesperrt und die App sagt, dass du es herunternehmen sollst. Auf dem Lader heißt die Anzeige jetzt „Ladespannung“ statt einer Akku-Bewertung.
+- **Abschalten unter Last wird erkannt:** Bricht die Verbindung während des Tests ab, endet der Test sofort mit „Schaltet unter Last ab“ und hält fest, nach wie vielen Sekunden das passiert ist. Fährt das Auto gar nicht los, sagt die App das auch.
+- **Neuer Ladestation-Test (1 min):** Prüft auf dem Lader, ob das Auto Ladekontakt hat und ob die Spannung steigt: „Lädt“, „Voll geladen“, „Lädt nicht“ oder „Kein Ladekontakt“.
+- **Verlauf pro Auto:** Alle Tests und jeder Verbindungsabbruch werden dauerhaft gespeichert, auch über Neuverbinden und App-Neustart hinweg. Die Werkstatt fasst sie zu einem Gesamturteil zusammen (z. B. „3 Tests, 2× abgeschaltet, hält Ø 7 s“). Das Urteil steht auch in der Autoauswahl.
+- Das Testergebnis bleibt sichtbar, auch wenn das Auto sich dabei getrennt hat.
+
 ## 1.1.0
 - **Neue Werkstatt** (ersetzt den alten Klassik-Modus): Ein verbundenes Auto auswählen und alles auf einem Bildschirm prüfen. Räder drehen lassen (Regler und Langsam/Mittel/Schnell), Spur links/rechts, Wenden, Stopp, Lichtfarbe, Scheinwerfer und Blinken.
 - **Akku-Analyse:** Spannung in Volt live mit Verlaufskurve. Neuer Belastungstest (30 s): misst im Stand, unter Fahrt und danach und sagt, ob der Akku in Ordnung, schwach, verschlissen oder leer ist.
