@@ -178,8 +178,9 @@ fun StatusChip(text: String, color: Color, modifier: Modifier = Modifier) {
 
 /** Side view of a futuristic race car, drawn in the car's colors. */
 @Composable
-fun CarGlyph(body: Color, accent: Color, modifier: Modifier = Modifier, truck: Boolean = false, glow: Boolean = true) {
-    Canvas(modifier) { drawCar(body, accent, truck, glow) }
+fun CarGlyph(body: Color, accent: Color, modifier: Modifier = Modifier, truck: Boolean = false, glow: Boolean = true, modelId: Int? = null) {
+    val livery = Liveries.of(modelId)
+    Canvas(modifier) { if (livery != null) drawLivery(livery, glow) else drawCar(body, accent, truck, glow) }
 }
 
 fun DrawScope.drawCar(body: Color, accent: Color, truck: Boolean, glow: Boolean) {

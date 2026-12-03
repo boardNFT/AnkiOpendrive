@@ -47,6 +47,17 @@ data class BatteryTest(
     val sagMv: Int? get() = if (restMv != null && loadAvgMv != null) restMv - loadAvgMv else null
 }
 
+/** Runtime test: drive until the battery is down, measure how long it lasts. */
+data class RuntimeTest(
+    val address: String,
+    val done: Boolean = false,
+    val elapsedS: Int = 0,
+    val startMv: Int? = null,
+    val lastMv: Int? = null,
+    val endReason: String? = null,
+    val verdict: BatteryVerdict? = null,
+)
+
 data class ChargeTest(
     val address: String,
     val done: Boolean = false,
@@ -77,6 +88,64 @@ object Workshop {
     private const val LOAD_S = 20
     private const val RECOVER_S = 6
     const val CHARGE_S = 60
+    const val RUNTIME_SPEED = 500
+    private const val RUNTIME_MAX_S = 30 * 60
+    private const val RUNTIME_STOP_MV = 3550
+    private val _runtime = MutableStateFlow<RuntimeTest?>(null)
+    val runtime: StateFlow<RuntimeTest?> = _runtime.asStateFlow()
+
+    /**
+     * Drives at moderate speed until the voltage under load falls below 3.55 V,
+     * the car switches off, or 30 minutes pass. Rough guide: a healthy car lasts
+     * 15+ minutes, a weak one under 8.
+     */
+    fun startRuntimeTest(address: String) {
+        val c = car(address) ?: return
+        if (loadTestBlocker(c) != null) return
+        testJob?.cancel()
+        _test.value = null; _charge.value = null
+        testJob = scope.launch {
+            val t0 = System.currentTimeMillis()
+            Fleet.requestBattery(address); delay(800)
+            var st = RuntimeTest(address, startMv = car(address)?.batteryMv)
+            _runtime.value = st
+            Fleet.setSpeed(address, RUNTIME_SPEED, 800)
+            var moved = false
+            var reason = ""
+            while (true) {
+                delay(2000)
+                val now = System.currentTimeMillis()
+                val el = ((now - t0) / 1000).toInt()
+                val cs = car(address)
+                if (cs?.isReady != true) { reason = "Auto hat abgeschaltet"; break }
+                if (cs.speedMmps > 100) moved = true
+                if (!moved && el > 6) { Fleet.brake(address); _runtime.value = st.copy(done = true, elapsedS = el, endReason = "Auto fährt nicht", verdict = BatteryVerdict.NOT_MOVING); return@launch }
+                Fleet.requestBattery(address)
+                // keep it going, some cars stop after a lane glitch
+                if (el % 20 == 0) Fleet.setSpeed(address, RUNTIME_SPEED, 800)
+                val recent = cs.batteryLog.filter { it.first >= now - 10_000 }.map { it.second }
+                st = st.copy(elapsedS = el, lastMv = cs.batteryMv)
+                _runtime.value = st
+                if (recent.size >= 3 && el > 30 && recent.average() < RUNTIME_STOP_MV) { reason = "Akku leer gefahren"; break }
+                if (el >= RUNTIME_MAX_S) { reason = "30 Minuten erreicht"; break }
+            }
+            Fleet.brake(address)
+            val min = st.elapsedS / 60f
+            val v = when {
+                st.elapsedS >= RUNTIME_MAX_S || min >= 15 -> BatteryVerdict.GOOD
+                min >= 8 -> BatteryVerdict.WEAK
+                reason == "Auto hat abgeschaltet" && min < 3 -> BatteryVerdict.SHUTDOWN
+                else -> BatteryVerdict.WORN
+            }
+            st = st.copy(done = true, endReason = reason, verdict = v)
+            _runtime.value = st
+            BatteryHistory.add(address, BatteryRecord(
+                atMs = System.currentTimeMillis(), kind = "runtime", verdict = v.name,
+                startMv = st.startMv, endMv = st.lastMv, dropAfterS = st.elapsedS,
+            ))
+            Sfx.play(if (v == BatteryVerdict.GOOD) "record" else "hit")
+        }
+    }
 
     /** Polls the battery of [address] every 2 s while the workshop is open. */
     fun watch(address: String?) {
@@ -106,7 +175,7 @@ object Workshop {
         val c = car(address) ?: return
         if (loadTestBlocker(c) != null) return
         testJob?.cancel()
-        _charge.value = null
+        _charge.value = null; _runtime.value = null
         testJob = scope.launch {
             var st = BatteryTest(address)
             _test.value = st
@@ -179,7 +248,7 @@ object Workshop {
     fun startChargeTest(address: String) {
         if (car(address)?.isReady != true) return
         testJob?.cancel()
-        _test.value = null
+        _test.value = null; _runtime.value = null
         testJob = scope.launch {
             Fleet.brake(address)
             var st = ChargeTest(address)
@@ -230,6 +299,8 @@ object Workshop {
 
     fun cancelTest() {
         testJob?.cancel()
+        _runtime.value?.let { if (!it.done) Fleet.brake(it.address) }
+        _runtime.value = null
         _test.value?.let { if (it.phase != BatteryTest.Phase.DONE) Fleet.brake(it.address) }
         _test.value = null
         _charge.value = null
@@ -238,6 +309,7 @@ object Workshop {
     /** Called by [Fleet] when a connected car drops unexpectedly (outside a running test). */
     internal fun onDrop(c: CarState) {
         val running = _test.value?.takeIf { it.address == c.address && it.phase != BatteryTest.Phase.DONE }
+            ?: _runtime.value?.takeIf { it.address == c.address && !it.done }
         if (running != null) return // the load test records this itself
         BatteryHistory.add(c.address, BatteryRecord(
             atMs = System.currentTimeMillis(), kind = "drop", lastMv = c.batteryMv,

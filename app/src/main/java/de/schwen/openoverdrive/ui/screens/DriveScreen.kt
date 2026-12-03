@@ -116,7 +116,7 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(Modifier.width(44.dp).height(22.dp)) {
-                            CarGlyph(carColor(c), c.model?.accent ?: Neon.Text, truck = c.isTruck, glow = false, modifier = Modifier.fillMaxSize())
+                            CarGlyph(carColor(c), c.model?.accent ?: Neon.Text, truck = c.isTruck, glow = false, modelId = c.modelId, modifier = Modifier.fillMaxSize())
                         }
                         Spacer(Modifier.width(6.dp))
                         Text(c.displayName, color = Neon.Text, style = MaterialTheme.typography.labelLarge)

@@ -173,7 +173,7 @@ private fun CarCard(car: CarState) {
     NeonCard(Modifier.fillMaxWidth(), glow = if (car.isReady) body else Neon.Stroke) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(96.dp).height(48.dp)) {
-                CarGlyph(body, accent, truck = car.isTruck, glow = car.isReady, modifier = Modifier.fillMaxSize())
+                CarGlyph(body, accent, truck = car.isTruck, glow = car.isReady, modelId = car.modelId, modifier = Modifier.fillMaxSize())
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
