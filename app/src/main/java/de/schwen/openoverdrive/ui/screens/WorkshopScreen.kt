@@ -88,9 +88,9 @@ private val lightPresets = listOf(
 private fun volts(mv: Int?) = mv?.let { "%.2f V".format(it / 1000f) } ?: "–"
 
 @Composable
-fun WorkshopScreen(onBack: () -> Unit) {
+fun WorkshopScreen(onBack: () -> Unit, initialCar: String? = null) {
     val cars by Fleet.cars.collectAsState()
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf(initialCar) }
     val list = cars.values.sortedWith(compareByDescending<CarState> { it.isReady }.thenBy { it.displayName })
     if (selected == null || cars[selected] == null) selected = list.firstOrNull { it.isReady }?.address ?: list.firstOrNull()?.address
     val car = selected?.let { cars[it] }

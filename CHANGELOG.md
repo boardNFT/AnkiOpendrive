@@ -3,6 +3,12 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 1.4.0
+- **Echte Autobilder:** Alle 19 Overdrive-Modelle haben jetzt Bilder nach Fotos deiner eigenen Autos, im gleichen reduzierten Neon-Stil. Unbekannte Modelle bekommen weiter die gezeichnete Grafik.
+- **Auto-Detailseite:** In der Garage ein Auto antippen. Dort stehen Bild, Spitzname (umbenennbar), Level mit XP-Balken, Upgrades, Statistik (Runden, Strecke, Bestzeit, Rennen, Siege, Battles, K.O.) und der Akku-Zustand aus der Werkstatt. Von dort geht es direkt in die Werkstatt mit diesem Auto.
+- **Level und Upgrades pro Auto:** Jedes Auto sammelt eigene Erfahrung (Runden, Rennplatzierungen, Battles, K.O.s) und steigt bis Level 20 auf. Pro Level gibt es einen Punkt für Tempo, Beschleunigung, Energie (Waffen laden schneller) oder Panzerung (weniger Schaden). Punkte lassen sich jederzeit neu verteilen.
+- In der Garage zeigt jedes Auto sein Level. Ein pinker Punkt bedeutet: Es gibt Upgrade-Punkte zu verteilen.
+
 ## 1.3.0
 - **Autos sehen ihren Vorbildern ähnlicher:** Jedes Overdrive-Modell hat jetzt eine eigene Form (Supersportwagen, Muscle-Car, Panzerwagen, Truck, Sattelzug) und seine typischen Farben und Muster, z. B. Thermo mit Flammen, Nuke mit Warnstreifen, Big Bang in Tarnfarben, x52 zweifarbig. Der reduzierte Neon-Stil bleibt.
 - **Laufzeit-Test** in der Werkstatt: Das Auto fährt gemütlich, bis der Akku leer ist, und die App misst, wie lange er hält. Das Ergebnis landet im Verlauf.

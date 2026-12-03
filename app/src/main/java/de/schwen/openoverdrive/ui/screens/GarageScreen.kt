@@ -105,7 +105,7 @@ fun BlePermissionGate(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun GarageScreen(onBack: () -> Unit, onDrive: () -> Unit) {
+fun GarageScreen(onBack: () -> Unit, onDrive: () -> Unit, onOpenCar: (String) -> Unit = {}) {
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp)) {
             val scanning by Fleet.scanning.collectAsState()
@@ -137,7 +137,7 @@ fun GarageScreen(onBack: () -> Unit, onDrive: () -> Unit) {
                         EmptyGarage(Modifier.weight(1f))
                     } else {
                         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            items(list, key = { it.address }) { car -> CarCard(car) }
+                            items(list, key = { it.address }) { car -> CarCard(car) { onOpenCar(car.address) } }
                             item { Spacer(Modifier.height(8.dp)) }
                         }
                     }
@@ -166,18 +166,26 @@ private fun EmptyGarage(modifier: Modifier) {
 }
 
 @Composable
-private fun CarCard(car: CarState) {
+private fun CarCard(car: CarState, onOpen: () -> Unit) {
     val model = car.model
     val body = model?.color ?: CarCatalog.fallbackColor(car.address)
     val accent = model?.accent ?: Neon.Text
-    NeonCard(Modifier.fillMaxWidth(), glow = if (car.isReady) body else Neon.Stroke) {
+    val profiles by de.schwen.openoverdrive.fleet.CarProfiles.all.collectAsState()
+    val profile = profiles[car.address]
+    NeonCard(Modifier.fillMaxWidth(), glow = if (car.isReady) body else Neon.Stroke, onClick = onOpen) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(96.dp).height(48.dp)) {
                 CarGlyph(body, accent, truck = car.isTruck, glow = car.isReady, modelId = car.modelId, modifier = Modifier.fillMaxSize())
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(car.displayName, style = MaterialTheme.typography.titleLarge, color = Neon.Text, maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(profile?.nickname ?: car.displayName, style = MaterialTheme.typography.titleLarge, color = Neon.Text, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+                    if (!de.schwen.openoverdrive.fleet.Sim.isSim(car.address)) {
+                        Spacer(Modifier.width(8.dp))
+                        LevelBadge(profile?.level ?: 1, (profile?.pointsFree ?: 0) > 0)
+                    }
+                }
                 Text(if (de.schwen.openoverdrive.fleet.Sim.isSim(car.address)) "Demo · virtuell" else model?.series ?: "Unbekannt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -204,6 +212,20 @@ private fun CarCard(car: CarState) {
                     RoundAction(Icons.Outlined.Link, "Verbinden", Neon.Cyan) { Fleet.connect(car.address) }
             }
         }
+    }
+}
+
+/** Small "LV 3" badge; a dot shows unspent upgrade points. */
+@Composable
+fun LevelBadge(level: Int, pointsFree: Boolean) {
+    Box {
+        Text(
+            "LV $level",
+            style = MaterialTheme.typography.labelSmall,
+            color = Neon.Amber,
+            modifier = Modifier.clip(CircleShape).background(Neon.Amber.copy(alpha = 0.15f)).border(1.dp, Neon.Amber.copy(alpha = 0.7f), CircleShape).padding(horizontal = 7.dp, vertical = 2.dp)
+        )
+        if (pointsFree) Box(Modifier.align(Alignment.TopEnd).size(8.dp).clip(CircleShape).background(Neon.Magenta))
     }
 }
 

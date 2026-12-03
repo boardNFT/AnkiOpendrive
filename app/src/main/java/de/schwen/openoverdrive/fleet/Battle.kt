@@ -109,7 +109,7 @@ object Battle {
                 last = now
                 _state.update { st ->
                     st.copy(nowMs = now, fighters = st.fighters.map { f ->
-                        f.copy(energy = (f.energy + dt * 9f).coerceAtMost(100f))
+                        f.copy(energy = (f.energy + dt * 9f * CarProfiles.energyFactor(f.address)).coerceAtMost(100f))
                     })
                 }
                 val st = _state.value
@@ -195,11 +195,12 @@ object Battle {
         val now = System.currentTimeMillis()
         val target = _state.value.fighter(to) ?: return
         if (target.disabledUntil > now) return
-        val hp = target.hp - amount
+        val hp = target.hp - maxOf(1, Math.round(amount * CarProfiles.armorFactor(to)))
         _hits.tryEmit(to)
         if (hp <= 0) {
             updateFighter(to) { it.copy(hp = 0, downs = it.downs + 1, disabledUntil = now + 4000) }
             updateFighter(from) { it.copy(kos = it.kos + 1) }
+            CarProfiles.onKo(from)
             log("${nameOf(from)} schaltet ${nameOf(to)} aus! ($source)", BattleEvent.Kind.KO)
             Sfx.play("ko")
             Fleet.applySpeedEffect(to, 0f, 3500)
@@ -275,6 +276,7 @@ object Battle {
         Fleet.clearEffects()
         val winner = _state.value.fighters.maxByOrNull { it.kos * 1000 - it.downs * 10 + it.hp }
         winner?.let { Fleet.flash(it.address, 0xFFFBBF24); log("${nameOf(it.address)} gewinnt!", BattleEvent.Kind.KO) }
+        CarProfiles.onBattleEnd(_state.value.fighters.map { it.address })
         _state.update { it.copy(phase = Phase.FINISHED) }
     }
 
