@@ -85,9 +85,11 @@ class StoreScreenshots {
     }
 
     private fun shot(name: String, content: @Composable () -> Unit) {
+        // Backdrop and radar animate forever, so drive the clock by hand instead of waiting for idle.
+        rule.mainClock.autoAdvance = false
         rule.setContent { OpendriveTheme { content() } }
-        rule.mainClock.advanceTimeBy(1500)
-        rule.waitForIdle()
+        repeat(30) { rule.mainClock.advanceTimeByFrame() }
+        rule.mainClock.advanceTimeBy(1200)
         val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
         val dir = File(System.getProperty("user.dir"), "build/screenshots").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
