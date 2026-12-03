@@ -126,7 +126,7 @@ private fun BattleSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
                 NeonCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), glow = carColor(c)) {
                     Column(Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.width(72.dp).height(36.dp)) { CarGlyph(carColor(c), c.model?.accent ?: Neon.Text, truck = c.isTruck, modifier = Modifier.fillMaxSize()) }
+                            Box(Modifier.width(72.dp).height(36.dp)) { CarGlyph(carColor(c), c.model?.accent ?: Neon.Text, truck = c.isTruck, modelId = c.modelId, modifier = Modifier.fillMaxSize()) }
                             Spacer(Modifier.width(10.dp))
                             Text(c.displayName, style = MaterialTheme.typography.titleLarge, color = Neon.Text)
                         }
@@ -387,7 +387,7 @@ private fun BattleResult(battle: Battle.State, cars: Map<String, CarState>) {
                 Spacer(Modifier.height(10.dp))
                 Text("SIEGER", style = MaterialTheme.typography.labelLarge, color = Neon.Amber)
                 Box(Modifier.fillMaxWidth(0.8f).height(110.dp)) {
-                    CarGlyph(c?.let { carColor(it) } ?: Neon.Amber, c?.model?.accent ?: Neon.Text, truck = c?.isTruck ?: false, modifier = Modifier.fillMaxSize())
+                    CarGlyph(c?.let { carColor(it) } ?: Neon.Amber, c?.model?.accent ?: Neon.Text, truck = c?.isTruck ?: false, modelId = c?.modelId, modifier = Modifier.fillMaxSize())
                 }
                 Text(c?.displayName ?: "?", style = MaterialTheme.typography.displayMedium, color = Neon.Text)
                 Text("${w.kos} K.O.s · ${w.downs}× ausgeschaltet", color = Neon.Muted)

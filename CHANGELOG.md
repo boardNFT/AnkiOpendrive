@@ -3,6 +3,12 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 1.3.0
+- **Autos sehen ihren Vorbildern ähnlicher:** Jedes Overdrive-Modell hat jetzt eine eigene Form (Supersportwagen, Muscle-Car, Panzerwagen, Truck, Sattelzug) und seine typischen Farben und Muster, z. B. Thermo mit Flammen, Nuke mit Warnstreifen, Big Bang in Tarnfarben, x52 zweifarbig. Der reduzierte Neon-Stil bleibt.
+- **Laufzeit-Test** in der Werkstatt: Das Auto fährt gemütlich, bis der Akku leer ist, und die App misst, wie lange er hält. Das Ergebnis landet im Verlauf.
+- **Firmware:** Die Werkstatt zeigt die Firmware-Version und erklärt, wie man aktualisiert.
+- **Akku-Pflege:** Tipps, was den Akkus wirklich hilft und was schadet.
+
 ## 1.2.0
 - **Belastungstest nur abseits vom Lader:** Steht das Auto auf dem Ladegerät, ist der Test gesperrt und die App sagt, dass du es herunternehmen sollst. Auf dem Lader heißt die Anzeige jetzt „Ladespannung“ statt einer Akku-Bewertung.
 - **Abschalten unter Last wird erkannt:** Bricht die Verbindung während des Tests ab, endet der Test sofort mit „Schaltet unter Last ab“ und hält fest, nach wie vielen Sekunden das passiert ist. Fährt das Auto gar nicht los, sagt die App das auch.

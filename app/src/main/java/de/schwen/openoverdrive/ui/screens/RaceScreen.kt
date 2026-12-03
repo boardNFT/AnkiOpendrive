@@ -126,7 +126,7 @@ private fun RaceSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
                     Column(Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.width(72.dp).height(36.dp)) {
-                                CarGlyph(carColor(c), c.model?.accent ?: Neon.Text, truck = c.isTruck, modifier = Modifier.fillMaxSize())
+                                CarGlyph(carColor(c), c.model?.accent ?: Neon.Text, truck = c.isTruck, modelId = c.modelId, modifier = Modifier.fillMaxSize())
                             }
                             Spacer(Modifier.width(10.dp))
                             Text(c.displayName, style = MaterialTheme.typography.titleLarge, color = Neon.Text)
@@ -325,7 +325,7 @@ private fun Podium(race: Race.State, cars: Map<String, CarState>) {
                         if (r != null) {
                             val c = cars[r.address]
                             Box(Modifier.fillMaxWidth().height(44.dp)) {
-                                CarGlyph(c?.let { carColor(it) } ?: Neon.Muted, c?.model?.accent ?: Neon.Text, truck = c?.isTruck ?: false, modifier = Modifier.fillMaxSize())
+                                CarGlyph(c?.let { carColor(it) } ?: Neon.Muted, c?.model?.accent ?: Neon.Text, truck = c?.isTruck ?: false, modelId = c?.modelId, modifier = Modifier.fillMaxSize())
                             }
                             Text(c?.displayName ?: "?", color = Neon.Text, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                             Text(formatMs(r.finishedAtMs?.let { f -> race.goMs?.let { f - it } }), color = Neon.Muted, style = MaterialTheme.typography.labelSmall)

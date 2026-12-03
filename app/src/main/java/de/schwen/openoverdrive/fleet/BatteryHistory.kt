@@ -10,7 +10,7 @@ import org.json.JSONObject
 /** One saved measurement or event for one car. */
 data class BatteryRecord(
     val atMs: Long,
-    /** "load" = load test, "charge" = charger test, "drop" = connection lost while connected. */
+    /** "load" = load test, "charge" = charger test, "runtime" = runtime test, "drop" = connection lost while connected. */
     val kind: String,
     val verdict: String? = null,
     val restMv: Int? = null,
@@ -56,6 +56,7 @@ data class BatterySummary(
     val avgSagMv: Int?,
     val avgShutdownAfterS: Int?,
     val overall: BatteryVerdict?,
+    val lastRuntimeMin: Float?,
 )
 
 /**
@@ -104,7 +105,8 @@ object BatteryHistory {
         val lastMv = list.lastOrNull { (it.endMv ?: it.recoverMv ?: it.lastMv ?: it.restMv) != null }
             ?.let { it.endMv ?: it.recoverMv ?: it.lastMv ?: it.restMv }
         // Overall: shutting off under load at least twice, or in most load tests, means worn out.
-        val overall = when {
+        val lastRun = list.lastOrNull { it.kind == "runtime" }?.verdict?.let { runCatching { BatteryVerdict.valueOf(it) }.getOrNull() }
+        val overall = lastRun?.takeIf { it != BatteryVerdict.NOT_MOVING } ?: when {
             shut.size >= 2 || (load.isNotEmpty() && shut.size * 2 > load.size) -> BatteryVerdict.SHUTDOWN
             load.any { it.verdict == BatteryVerdict.WORN.name } -> BatteryVerdict.WORN
             load.any { it.verdict == BatteryVerdict.WEAK.name } -> BatteryVerdict.WEAK
@@ -121,6 +123,7 @@ object BatteryHistory {
             avgSagMv = sags.takeIf { it.isNotEmpty() }?.average()?.toInt(),
             avgShutdownAfterS = shut.mapNotNull { it.dropAfterS }.takeIf { it.isNotEmpty() }?.average()?.toInt(),
             overall = overall,
+            lastRuntimeMin = list.lastOrNull { it.kind == "runtime" }?.dropAfterS?.let { it / 60f },
         )
     }
 }

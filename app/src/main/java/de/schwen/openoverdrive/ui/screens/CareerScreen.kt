@@ -240,7 +240,7 @@ private fun Briefing(m: Mission, cars: Map<String, CarState>, onGarage: () -> Un
                     NeonCard(Modifier.fillMaxWidth().padding(bottom = 8.dp), glow = if (sel) carColor(c) else Neon.Stroke, onClick = { me = c.address }) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.width(64.dp).height(32.dp)) {
-                                CarGlyph(carColor(c), c.model?.accent ?: Neon.Text, truck = c.isTruck, glow = sel, modifier = Modifier.fillMaxSize())
+                                CarGlyph(carColor(c), c.model?.accent ?: Neon.Text, truck = c.isTruck, glow = sel, modelId = c.modelId, modifier = Modifier.fillMaxSize())
                             }
                             Spacer(Modifier.width(10.dp))
                             Text(c.displayName, color = Neon.Text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

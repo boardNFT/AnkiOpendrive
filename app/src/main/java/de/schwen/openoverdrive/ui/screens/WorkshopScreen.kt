@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.UTurnLeft
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +64,7 @@ import de.schwen.openoverdrive.fleet.BatteryRecord
 import de.schwen.openoverdrive.fleet.BatteryTest
 import de.schwen.openoverdrive.fleet.ChargeTest
 import de.schwen.openoverdrive.fleet.ChargeVerdict
+import de.schwen.openoverdrive.fleet.RuntimeTest
 import de.schwen.openoverdrive.fleet.BatteryVerdict
 import de.schwen.openoverdrive.fleet.CarState
 import de.schwen.openoverdrive.fleet.Fleet
@@ -130,7 +132,8 @@ fun WorkshopScreen(onBack: () -> Unit) {
                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             val t by Workshop.test.collectAsState()
                             val ch by Workshop.charge.collectAsState()
-                            val hasResult = t?.address == car.address || ch?.address == car.address
+                            val rt by Workshop.runtime.collectAsState()
+                            val hasResult = t?.address == car.address || ch?.address == car.address || rt?.address == car.address
                             if (!car.isReady) OfflineCard(car)
                             if (car.isReady || hasResult) BatteryCard(car)
                             HistoryCard(car)
@@ -139,6 +142,8 @@ fun WorkshopScreen(onBack: () -> Unit) {
                                 LightCard(car)
                             }
                             DiagnosisCard(car)
+                            FirmwareCard(car)
+                            CareCard()
                             NotFoundTips()
                             Spacer(Modifier.height(16.dp))
                         }
@@ -163,7 +168,7 @@ private fun CarChip(c: CarState, sel: Boolean, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.width(72.dp).height(34.dp)) {
-            CarGlyph(color, c.model?.accent ?: Neon.Text, truck = c.isTruck, glow = c.isReady, modifier = Modifier.fillMaxSize())
+            CarGlyph(color, c.model?.accent ?: Neon.Text, truck = c.isTruck, glow = c.isReady, modelId = c.modelId, modifier = Modifier.fillMaxSize())
         }
         Text(c.displayName, color = Neon.Text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         val hist by BatteryHistory.all.collectAsState()
@@ -201,6 +206,8 @@ private fun BatteryCard(car: CarState) {
     val charge by Workshop.charge.collectAsState()
     val myTest = test?.takeIf { it.address == car.address }
     val myCharge = charge?.takeIf { it.address == car.address }
+    val runtime by Workshop.runtime.collectAsState()
+    val myRun = runtime?.takeIf { it.address == car.address }
     val onCharger = car.onCharger == true
     val mvColor = when {
         car.batteryMv == null -> Neon.Text
@@ -236,6 +243,7 @@ private fun BatteryCard(car: CarState) {
             when {
                 myTest != null -> TestView(myTest)
                 myCharge != null -> ChargeView(myCharge)
+                myRun != null -> RuntimeView(myRun)
                 !car.isReady -> {}
                 else -> {
                     val blocker = Workshop.loadTestBlocker(car)
@@ -250,6 +258,9 @@ private fun BatteryCard(car: CarState) {
                         color = if (blocker != null) Neon.Amber else Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp)
                     )
                     if (!onCharger) {
+                        Spacer(Modifier.height(8.dp))
+                        GhostButton("Laufzeit-Test (bis 30 min)", icon = Icons.Outlined.Timer, color = Neon.Violet, modifier = Modifier.fillMaxWidth()) { Workshop.startRuntimeTest(car.address) }
+                        Text("Fährt gemütlich Runden, bis der Akku leer ist, und misst, wie lange er hält. Das ist der beste Test für die Akku-Kapazität.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
                         Spacer(Modifier.height(8.dp))
                         GhostButton("Ladestation-Test (1 min)", icon = Icons.Outlined.BatteryChargingFull, color = Neon.Cyan, modifier = Modifier.fillMaxWidth()) { Workshop.startChargeTest(car.address) }
                     }
@@ -303,6 +314,35 @@ private fun TestView(t: BatteryTest) {
 }
 
 @Composable
+private fun RuntimeView(t: RuntimeTest) {
+    val mmss = "%d:%02d".format(t.elapsedS / 60, t.elapsedS % 60)
+    if (!t.done) {
+        // The app stops all cars when it goes to the background, so keep the screen on during the test.
+        val view = androidx.compose.ui.platform.LocalView.current
+        DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
+        Text("Laufzeit-Test läuft: $mmss" + (t.lastMv?.let { " · ${volts(it)}" } ?: ""), color = Neon.Violet, style = MaterialTheme.typography.titleMedium)
+        Text("Stoppt automatisch bei 3,55 V unter Last, wenn das Auto abschaltet, oder nach 30 Minuten. Der Bildschirm bleibt dabei an. Lass die App offen.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
+        Spacer(Modifier.height(8.dp))
+        GhostButton("Abbrechen", color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
+        return
+    }
+    val v = t.verdict ?: BatteryVerdict.NO_DATA
+    val col = loadColor(v)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(col.copy(alpha = 0.12f)).padding(12.dp)) {
+        Text("LAUFZEIT $mmss", color = col, style = MaterialTheme.typography.titleLarge)
+        Text(v.label + (t.endReason?.let { " · $it" } ?: ""), color = Neon.Text, style = MaterialTheme.typography.bodyMedium)
+        Text("Faustregel: über 15 Minuten gut, 8 bis 15 Minuten schwach, darunter verschlissen.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth()) {
+            Measure("Start", volts(t.startMv), Modifier.weight(1f))
+            Measure("Ende", volts(t.lastMv), Modifier.weight(1f))
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    GhostButton("Schließen", color = Neon.Muted, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
+}
+
+@Composable
 private fun ChargeView(t: ChargeTest) {
     if (!t.done) {
         Text("Ladestation-Test läuft …" + (t.onCharger?.let { if (it) " · Ladekontakt erkannt" else " · kein Ladekontakt" } ?: ""), color = Neon.Cyan, style = MaterialTheme.typography.titleMedium)
@@ -346,6 +386,7 @@ private fun HistoryCard(car: CarState) {
             }
             DiagRow("Belastungstests", "${sum.loadTests}" + if (sum.shutdownsInTest > 0) " (${sum.shutdownsInTest}× abgeschaltet)" else "")
             sum.avgShutdownAfterS?.let { DiagRow("Hält unter Last", "Ø $it s") }
+            sum.lastRuntimeMin?.let { DiagRow("Laufzeit zuletzt", "%.1f min".format(it)) }
             sum.avgSagMv?.let { DiagRow("Einbruch unter Last", "Ø $it mV") }
             DiagRow("Abbrüche beim Fahren", "${sum.drops}")
             sum.lastMv?.let { DiagRow("Zuletzt gemessen", volts(it)) }
@@ -370,6 +411,11 @@ private fun HistoryRow(r: BatteryRecord) {
                 else "Stand ${volts(r.restMv)} → Last ${volts(r.loadAvgMv)}",
                 loadColor(v),
             )
+        }
+        "runtime" -> {
+            val v = r.verdict?.let { runCatching { BatteryVerdict.valueOf(it) }.getOrNull() } ?: BatteryVerdict.NO_DATA
+            val sec = r.dropAfterS ?: 0
+            Triple("Laufzeit: %d:%02d min".format(sec / 60, sec % 60), "${v.label} · ${volts(r.startMv)} → ${volts(r.endMv)}", loadColor(v))
         }
         "charge" -> {
             val v = r.verdict?.let { runCatching { ChargeVerdict.valueOf(it) }.getOrNull() } ?: ChargeVerdict.NO_DATA
@@ -591,6 +637,45 @@ private fun NotFoundTips() {
             ).forEach { t ->
                 Row(Modifier.padding(vertical = 3.dp)) {
                     Text("•", color = Neon.Cyan, modifier = Modifier.width(14.dp))
+                    Text(t, color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FirmwareCard(car: CarState) {
+    val fw = car.firmware ?: car.advVersion
+    NeonCard(Modifier.fillMaxWidth(), glow = Neon.Stroke) {
+        Column(Modifier.padding(14.dp)) {
+            SectionTitle("Firmware")
+            Spacer(Modifier.height(6.dp))
+            DiagRow("Version im Auto", fw?.let { "0x" + it.toString(16) + " ($it)" } ?: "– (erst nach Verbinden)")
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Firmware-Updates kann OpenDrive nicht selbst aufspielen. Das Update-Verfahren der Original-App ist nicht offengelegt, und ein abgebrochenes oder falsches Update kann ein Auto dauerhaft unbrauchbar machen. " +
+                    "Updates macht die offizielle App „Overdrive“ automatisch beim Verbinden. Danach funktioniert das Auto ganz normal wieder mit OpenDrive.",
+                color = Neon.Muted, style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Composable
+private fun CareCard() {
+    NeonCard(Modifier.fillMaxWidth(), glow = Neon.Stroke) {
+        Column(Modifier.padding(14.dp)) {
+            SectionTitle("Akku-Pflege")
+            Spacer(Modifier.height(6.dp))
+            listOf(
+                "In den Autos stecken Lithium-Polymer-Akkus. Die haben keinen Memory-Effekt. Mehrmaliges Laden und Leerfahren „trainiert“ sie nicht, sondern nutzt sie zusätzlich ab.",
+                "Am meisten schadet Tiefentladung: ein Auto wochenlang leer liegen lassen. Dann fällt die Spannung so weit, dass der Akku keine Ladung mehr annimmt.",
+                "Für die Lagerung: halb voll laden (etwa 3,8 V) und nicht auf dem Ladegerät stehen lassen. Alle paar Monate kurz nachladen.",
+                "Ein Laufzeit-Test pro Auto reicht, um die Kapazität zu sehen. Hält ein Auto nur noch wenige Minuten, hilft nur ein neuer Akku.",
+            ).forEach { t ->
+                Row(Modifier.padding(vertical = 3.dp)) {
+                    Text("•", color = Neon.Violet, modifier = Modifier.width(14.dp))
                     Text(t, color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
                 }
             }

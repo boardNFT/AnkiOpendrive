@@ -94,6 +94,7 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                             body = first?.model?.color ?: Neon.Cyan,
                             accent = first?.model?.accent ?: Neon.Magenta,
                             truck = first?.isTruck ?: false,
+                            modelId = first?.modelId,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
