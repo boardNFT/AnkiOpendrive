@@ -355,11 +355,12 @@ object Fleet {
     fun setSpeed(address: String, speedMmps: Int, accel: Int = 1500) {
         requestedSpeed[address] = speedMmps
         val effect = effects[address]?.takeIf { it.untilMs > System.currentTimeMillis() }
-        val effective = (speedMmps * (effect?.factor ?: 1f)).toInt()
+        val effective = (speedMmps * (effect?.factor ?: 1f) * CarProfiles.speedFactor(address)).toInt()
         val st = _cars.value[address]
         val useV4 = (st?.firmware ?: Int.MAX_VALUE) >= 12385
         val clamped = effective.coerceIn(0, 1500)
-        send(address, if (useV4) VehicleMsg.setSpeedV4(clamped, accel) else VehicleMsg.setSpeed(clamped, accel))
+        val acc = (accel * CarProfiles.accelFactor(address)).toInt()
+        send(address, if (useV4) VehicleMsg.setSpeedV4(clamped, acc) else VehicleMsg.setSpeed(clamped, acc))
         patch(address) { it.copy(targetSpeedMmps = clamped) }
     }
 

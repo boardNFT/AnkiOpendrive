@@ -17,6 +17,7 @@ import de.schwen.openoverdrive.fleet.Fleet
 import de.schwen.openoverdrive.fleet.Race
 import de.schwen.openoverdrive.ui.screens.BattleScreen
 import de.schwen.openoverdrive.ui.screens.CareerScreen
+import de.schwen.openoverdrive.ui.screens.CarDetailScreen
 import de.schwen.openoverdrive.ui.screens.DriveScreen
 import de.schwen.openoverdrive.ui.screens.GarageScreen
 import de.schwen.openoverdrive.ui.screens.HomeScreen
@@ -66,7 +67,10 @@ fun AppNav(navController: NavHostController = rememberNavController()) {
     val back: () -> Unit = { navController.popBackStack() }
     NavHost(navController, startDestination = "home") {
         composable("home") { HomeScreen(versionName) { route -> navController.navigate(route) } }
-        composable("garage") { GarageScreen(onBack = back, onDrive = { navController.navigate("drive") }) }
+        composable("garage") { GarageScreen(onBack = back, onDrive = { navController.navigate("drive") }, onOpenCar = { navController.navigate("car/$it") }) }
+        composable("car/{address}") { e ->
+            CarDetailScreen(e.arguments?.getString("address") ?: "", onBack = back, onWorkshop = { navController.navigate("workshop?car=$it") })
+        }
         composable("drive") { DriveScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("race") { RaceScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("career") { CareerScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
@@ -74,7 +78,7 @@ fun AppNav(navController: NavHostController = rememberNavController()) {
         composable("track") { TrackScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("trial") { TimeTrialScreen(onBack = back, onGarage = { navController.navigate("garage") }) }
         composable("settings") { SettingsScreen(onBack = back, versionName = versionName) }
-        composable("workshop") { WorkshopScreen(onBack = back) }
+        composable("workshop?car={car}", arguments = listOf(androidx.navigation.navArgument("car") { nullable = true; defaultValue = null })) { e -> WorkshopScreen(onBack = back, initialCar = e.arguments?.getString("car")) }
     }
 }
 

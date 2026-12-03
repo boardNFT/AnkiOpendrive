@@ -8,6 +8,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,11 +52,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.schwen.openoverdrive.R
 import de.schwen.openoverdrive.ui.theme.Neon
 import kotlin.math.max
 import kotlin.math.min
@@ -179,8 +183,33 @@ fun StatusChip(text: String, color: Color, modifier: Modifier = Modifier) {
 /** Side view of a futuristic race car, drawn in the car's colors. */
 @Composable
 fun CarGlyph(body: Color, accent: Color, modifier: Modifier = Modifier, truck: Boolean = false, glow: Boolean = true, modelId: Int? = null) {
+    val img = CarImages.of(modelId)
+    if (img != null) {
+        Box(modifier, contentAlignment = Alignment.Center) {
+            if (glow) Canvas(Modifier.fillMaxSize()) {
+                drawOval(
+                    Brush.radialGradient(listOf(accent.copy(alpha = 0.35f), Color.Transparent), center = Offset(size.width / 2, size.height * 0.62f), radius = size.width * 0.5f),
+                    topLeft = Offset(size.width * 0.04f, size.height * 0.38f), size = Size(size.width * 0.92f, size.height * 0.5f),
+                )
+            }
+            Image(painterResource(img), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+        }
+        return
+    }
     val livery = Liveries.of(modelId)
     Canvas(modifier) { if (livery != null) drawLivery(livery, glow) else drawCar(body, accent, truck, glow) }
+}
+
+/** Car pictures made from photos of DK's real cars (see art/cars in the private folder). */
+object CarImages {
+    private val map = mapOf(
+        1 to R.drawable.car_kourai, 2 to R.drawable.car_boson, 3 to R.drawable.car_rho, 4 to R.drawable.car_katal,
+        5 to R.drawable.car_corax, 6 to R.drawable.car_hadion, 7 to R.drawable.car_spektrix, 8 to R.drawable.car_groundshock,
+        9 to R.drawable.car_skull, 10 to R.drawable.car_thermo, 11 to R.drawable.car_nuke, 12 to R.drawable.car_guardian,
+        14 to R.drawable.car_bigbang, 15 to R.drawable.car_freewheel, 16 to R.drawable.car_x52, 17 to R.drawable.car_x52ice,
+        18 to R.drawable.car_mammoth, 19 to R.drawable.car_dynamo, 20 to R.drawable.car_ghost,
+    )
+    fun of(modelId: Int?): Int? = modelId?.let { map[it] }
 }
 
 fun DrawScope.drawCar(body: Color, accent: Color, truck: Boolean, glow: Boolean) {
