@@ -4,6 +4,14 @@ Eine moderne, inoffizielle Android-App für Anki-Overdrive-Autos und -Trucks. Si
 
 > Inoffizielles Fan-Projekt. Nicht verbunden mit Anki oder Digital Dream Labs. Alle Grafiken und Sounds sind selbst erzeugt; es werden keine Inhalte der Original-App verwendet.
 
+<p align="center">
+  <img src="docs/screenshots/1_home.png" width="23%" alt="Startseite" />
+  <img src="docs/screenshots/2_garage.png" width="23%" alt="Garage" />
+  <img src="docs/screenshots/3_car.png" width="23%" alt="Auto mit Level und Upgrades" />
+  <img src="docs/screenshots/4_workshop.png" width="23%" alt="Werkstatt mit Akku-Analyse" />
+</p>
+<p align="center"><sub>Startseite · Garage · Auto mit Level und Upgrades · Werkstatt mit Akku-Analyse</sub></p>
+
 ## Funktionen
 
 - **Garage:** Autos per Bluetooth finden, einzeln oder alle auf einmal verbinden, Akku und Signal sehen. Automatisches Neuverbinden bei Abbrüchen.
@@ -14,6 +22,8 @@ Eine moderne, inoffizielle Android-App für Anki-Overdrive-Autos und -Trucks. Si
 - **Battle:** Eigene virtuelle Waffen (Puls, Railgun, EMP, Schild, Turbo) mit Energie, Treffern und K.O.
 - **Zeitfahren:** Bestzeit pro Auto und Strecke.
 - **Karriere:** Drei Ligen mit eigenen Rivalen, neun Missionen, bis zu drei Sterne pro Mission.
+- **Auto-Profile:** Jedes Auto sammelt eigene Erfahrung, steigt bis Level 20 auf und bekommt Upgrades für Tempo, Beschleunigung, Energie und Panzerung. Dazu Statistik und Spitzname.
+- **Werkstatt:** Ein Auto auf dem Prüfstand: Räder, Lenkung, Licht, Akku-Spannung live, Belastungs-, Lade- und Laufzeit-Test mit gespeichertem Verlauf, Verbindungs-Diagnose.
 - **Einstellungen:** Höchstgeschwindigkeit, federndes Gas, Sound, Vibration.
 
 ## Installation
