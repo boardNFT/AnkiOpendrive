@@ -81,10 +81,8 @@ fun TimeTrialScreen(onBack: () -> Unit, onGarage: () -> Unit) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
             ScreenHeader("Zeitfahren", "Jag deine Bestzeit", onBack = { Fleet.stopAll(); onBack() })
             if (car == null) {
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Verbinde zuerst ein Auto.", color = Neon.Muted)
-                    Spacer(Modifier.height(16.dp))
-                    NeonButton("Zur Garage", onClick = onGarage)
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                    de.schwen.openoverdrive.ui.components.NoCarsHint("Verbinde zuerst ein Auto, dann jagst du deine Bestzeit.", onGarage)
                 }
                 return@Column
             }

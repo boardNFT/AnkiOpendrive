@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -199,6 +201,26 @@ fun CarGlyph(body: Color, accent: Color, modifier: Modifier = Modifier, truck: B
     val livery = Liveries.of(modelId)
     Canvas(modifier) { if (livery != null) drawLivery(livery, glow) else drawCar(body, accent, truck, glow) }
 }
+
+/** Empty state with the pink ghost car: no car is connected yet. */
+@Composable
+fun NoCarsHint(text: String, onGarage: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        val t = rememberInfiniteTransition(label = "ghost")
+        val a by t.animateFloat(0.55f, 0.95f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "a")
+        Box(Modifier.fillMaxWidth(0.8f).height(150.dp).graphicsLayer { alpha = a }) {
+            CarGlyph(Neon.Magenta, Neon.Magenta, modelId = GHOST_MODEL_ID, modifier = Modifier.fillMaxSize())
+        }
+        Spacer(Modifier.height(12.dp))
+        Text("Keine Autos verbunden", style = MaterialTheme.typography.titleLarge, color = Neon.Text, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Text(text, color = Neon.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(18.dp))
+        NeonButton("Zur Garage", onClick = onGarage)
+    }
+}
+
+const val GHOST_MODEL_ID = 20
 
 /** Car pictures made from photos of DK's real cars (see art/cars in the private folder). */
 object CarImages {

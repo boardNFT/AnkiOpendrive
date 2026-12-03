@@ -77,6 +77,9 @@ object CarProfiles {
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(address, toJson(p).toString())?.apply()
     }
 
+    /** Puts a profile in place without saving it (store screenshots). */
+    internal fun seed(address: String, p: CarProfile) = _all.update { it + (address to p) }
+
     fun buy(address: String, u: Upgrade): Boolean {
         val p = get(address)
         if (p.pointsFree <= 0 || p.stage(u) >= MAX_STAGE) return false

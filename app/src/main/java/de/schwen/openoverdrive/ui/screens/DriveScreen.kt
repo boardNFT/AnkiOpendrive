@@ -94,10 +94,8 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                 if (car != null) BatteryPill(car.batteryPct, car.onCharger)
             }
             if (car == null) {
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Verbinde zuerst ein Auto in der Garage.", color = Neon.Muted)
-                    Spacer(Modifier.height(16.dp))
-                    NeonButton("Zur Garage", onClick = onGarage)
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                    de.schwen.openoverdrive.ui.components.NoCarsHint("Verbinde zuerst ein Auto in der Garage.", onGarage)
                 }
                 return@Column
             }

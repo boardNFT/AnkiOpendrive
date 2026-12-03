@@ -94,7 +94,7 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                             body = first?.model?.color ?: Neon.Cyan,
                             accent = first?.model?.accent ?: Neon.Magenta,
                             truck = first?.isTruck ?: false,
-                            modelId = first?.modelId,
+                            modelId = first?.modelId ?: de.schwen.openoverdrive.ui.components.GHOST_MODEL_ID,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -122,9 +122,9 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
             Spacer(Modifier.height(10.dp))
 
             val tiles = listOf(
-                HomeTile("Garage", "Autos finden & verbinden", Icons.Outlined.DirectionsCar, Neon.Cyan, "garage"),
+                HomeTile("Garage", "Autos verbinden", Icons.Outlined.DirectionsCar, Neon.Cyan, "garage"),
                 HomeTile("Fahren", "Freies Fahren, alle Autos", Icons.Outlined.SportsEsports, Neon.Violet, "drive"),
-                HomeTile("Karriere", "3 Ligen, 3 Rivalen, Sterne", Icons.Outlined.Flag, Neon.Amber, "career"),
+                HomeTile("Karriere", "Ligen und Rivalen", Icons.Outlined.Flag, Neon.Amber, "career"),
                 HomeTile("Rennen", "Runden, Zeiten, Podium", Icons.Outlined.EmojiEvents, Neon.Amber, "race"),
                 HomeTile("Battle", "Virtuelle Waffen", Icons.Outlined.Bolt, Neon.Magenta, "battle"),
                 HomeTile("Zeitfahren", "Jag deine Bestzeit", Icons.Outlined.Timer, Neon.Lime, "trial"),

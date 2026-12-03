@@ -3,6 +3,11 @@
 Versionen der AnkiOpendrive-App. Jede Version erscheint als Release `vX.Y.Z` mit der Datei `AnkiOpendrive-X.Y.Z.apk`.
 Die Versionsnummer steht in `app/build.gradle.kts` (`versionName`) und wird bei jeder neuen Test-Version erhöht.
 
+## 1.4.1
+- **Keine Autos verbunden:** Startseite, Fahren, Rennen, Battle und Zeitfahren zeigen dann das pinke Ghost-Auto mit dem Hinweis und einem Knopf zur Garage.
+- Kürzere Untertitel auf der Startseite, damit nichts abgeschnitten wird.
+- Screenshots der App im README. Sie werden beim Build automatisch erzeugt.
+
 ## 1.4.0
 - **Echte Autobilder:** Alle 19 Overdrive-Modelle haben jetzt Bilder nach Fotos deiner eigenen Autos, im gleichen reduzierten Neon-Stil. Unbekannte Modelle bekommen weiter die gezeichnete Grafik.
 - **Auto-Detailseite:** In der Garage ein Auto antippen. Dort stehen Bild, Spitzname (umbenennbar), Level mit XP-Balken, Upgrades, Statistik (Runden, Strecke, Bestzeit, Rennen, Siege, Battles, K.O.) und der Akku-Zustand aus der Werkstatt. Von dort geht es direkt in die Werkstatt mit diesem Auto.
