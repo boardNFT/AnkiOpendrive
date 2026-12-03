@@ -32,6 +32,20 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           cp app/build/outputs/apk/internal/app-internal.apk "AnkiOpendrive-$VERSION.apk"
 
+      # Screenshots of the main screens for the README (rendered with Robolectric).
+      - name: Render screenshots
+        continue-on-error: true
+        run: ./gradlew :app:testDebugUnitTest --tests "de.schwen.openoverdrive.StoreScreenshots" --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            app/build/screenshots/
+            app/build/reports/tests/
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         with:
           name: AnkiOpendrive-${{ env.VERSION }}

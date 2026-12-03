@@ -110,6 +110,12 @@ private fun BattleSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
     var minutes by remember { mutableIntStateOf(3) }
     var kos by remember { mutableIntStateOf(5) }
     ready.forEachIndexed { i, c -> if (roles[c.address] == null) roles[c.address] = if (i == 0) "me" else BotLevel.PRO.name }
+    if (ready.isEmpty()) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+            de.schwen.openoverdrive.ui.components.NoCarsHint("Für eine Battle brauchst du mindestens zwei verbundene Autos.", onGarage)
+        }
+        return
+    }
     if (ready.size < 2) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Für eine Battle brauchst du mindestens zwei verbundene Autos.", color = Neon.Muted, textAlign = TextAlign.Center)

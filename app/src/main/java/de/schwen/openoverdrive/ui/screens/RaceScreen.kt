@@ -110,10 +110,8 @@ private fun RaceSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
     ready.forEachIndexed { i, c -> if (roles[c.address] == null) roles[c.address] = if (i == 0) ROLE_ME else BotLevel.PRO.name }
 
     if (ready.isEmpty()) {
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Für ein Rennen brauchst du mindestens ein verbundenes Auto.", color = Neon.Muted, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(16.dp))
-            NeonButton("Zur Garage", onClick = onGarage)
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+            de.schwen.openoverdrive.ui.components.NoCarsHint("Für ein Rennen brauchst du mindestens ein verbundenes Auto.", onGarage)
         }
         return
     }
