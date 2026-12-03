@@ -3,10 +3,10 @@ package de.schwen.openoverdrive
 import android.Manifest
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
+import android.graphics.Canvas
+import android.os.Looper
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.schwen.openoverdrive.fleet.BatteryHistory
@@ -24,10 +24,11 @@ import de.schwen.openoverdrive.ui.screens.HomeScreen
 import de.schwen.openoverdrive.ui.screens.WorkshopScreen
 import de.schwen.openoverdrive.ui.theme.OpendriveTheme
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
+import java.time.Duration
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -40,8 +41,6 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w400dp-h866dp-xhdpi")
 class StoreScreenshots {
-    @get:Rule val rule = createComposeRule()
-
     private val thermo = "E1:0A:10:00:00:01"
     private val nuke = "E1:0A:11:00:00:02"
     private val ghost = "E1:0A:20:00:00:03"
@@ -85,14 +84,18 @@ class StoreScreenshots {
     }
 
     private fun shot(name: String, content: @Composable () -> Unit) {
-        // Backdrop and radar animate forever, so drive the clock by hand instead of waiting for idle.
-        rule.mainClock.autoAdvance = false
-        rule.setContent { OpendriveTheme { content() } }
-        repeat(30) { rule.mainClock.advanceTimeByFrame() }
-        rule.mainClock.advanceTimeBy(1200)
-        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        // Plain activity + software draw. The compose test rule waits for "idle", which never
+        // comes because the backdrop, radar and battery poll keep running.
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val activity = controller.get()
+        activity.setContent { OpendriveTheme { content() } }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1500))
+        val root = activity.window.decorView
+        val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bmp))
         val dir = File(System.getProperty("user.dir"), "build/screenshots").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        controller.pause().stop().destroy()
     }
 
     @Test fun home() = shot("1_home") { HomeScreen("1.4.1") {} }
