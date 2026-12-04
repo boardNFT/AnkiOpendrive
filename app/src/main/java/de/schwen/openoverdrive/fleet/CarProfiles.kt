@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.fleet
 
+import de.schwen.openoverdrive.trKey
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,11 +13,15 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 /** Upgrades a car can buy with the points it earns by levelling up. Our own system. */
-enum class Upgrade(val label: String, val text: String, val perPoint: String) {
+enum class Upgrade(private val labelDe: String, private val textDe: String, private val perPointDe: String) {
     SPEED("Tempo", "Höhere Endgeschwindigkeit", "+3 % Tempo"),
     ACCEL("Beschleunigung", "Schneller auf Touren", "+12 % Beschleunigung"),
     ENERGY("Energie", "Waffen im Battle laden schneller", "+10 % Aufladung"),
-    ARMOR("Panzerung", "Weniger Schaden im Battle", "−8 % Schaden"),
+    ARMOR("Panzerung", "Weniger Schaden im Battle", "−8 % Schaden");
+
+    val label: String get() = trKey(labelDe)
+    val text: String get() = trKey(textDe)
+    val perPoint: String get() = trKey(perPointDe)
 }
 
 data class CarProfile(

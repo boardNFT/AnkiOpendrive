@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.fleet
 
+import de.schwen.openoverdrive.tr
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,50 +43,51 @@ object Career {
     private const val PREFS = "career"
     const val DOMINANT_LEAD_MS = 2000L
 
-    val chapters = listOf(
+    /** Rebuilt on access so names follow the current language. */
+    val chapters: List<Chapter> get() = listOf(
         Chapter(
-            1, "Garagen-Liga",
+            1, tr("Garagen-Liga", "Garage League"),
             Rival(
-                "Funke", "Mechanikerin aus Halle 7",
-                "„Du willst also fahren? Dann zeig mir erst mal, dass du die Kurven überlebst.“",
-                "„Nicht schlecht. Die Garage gehört dir. Fürs Erste.“",
-                "„Mehr Gefühl im Daumen, weniger Panik. Nochmal.“",
+                "Funke", tr("Mechanikerin aus Halle 7", "Mechanic from Hall 7"),
+                tr("„Du willst also fahren? Dann zeig mir erst mal, dass du die Kurven überlebst.“", "“So you want to drive? First show me you can survive the corners.”"),
+                tr("„Nicht schlecht. Die Garage gehört dir. Fürs Erste.“", "“Not bad. The garage is yours. For now.”"),
+                tr("„Mehr Gefühl im Daumen, weniger Panik. Nochmal.“", "“More feel in your thumb, less panic. Again.”"),
                 0xFFFBBF24,
             ),
             listOf(
-                Mission("1-1", "Erste Runde", "Zwei Runden gegen einen gemütlichen Rookie. Einfach ankommen.", 2, listOf(BotLevel.ROOKIE), 2),
-                Mission("1-2", "Überholen lernen", "Diesmal zählt nur Platz 1. Wechsel die Spur, um vorbeizukommen.", 3, listOf(BotLevel.ROOKIE), 1),
-                Mission("1-3", "Funkes Prüfung", "Funke schickt ihren Profi-Wagen. Schlag ihn.", 3, listOf(BotLevel.PRO), 1),
+                Mission("1-1", tr("Erste Runde", "First Lap"), tr("Zwei Runden gegen einen gemütlichen Rookie. Einfach ankommen.", "Two laps against a relaxed rookie. Just finish."), 2, listOf(BotLevel.ROOKIE), 2),
+                Mission("1-2", tr("Überholen lernen", "Learn to Overtake"), tr("Diesmal zählt nur Platz 1. Wechsel die Spur, um vorbeizukommen.", "This time only first place counts. Change lanes to get past."), 3, listOf(BotLevel.ROOKIE), 1),
+                Mission("1-3", tr("Funkes Prüfung", "Funke's Test"), tr("Funke schickt ihren Profi-Wagen. Schlag ihn.", "Funke sends her pro car. Beat it."), 3, listOf(BotLevel.PRO), 1),
             ),
         ),
         Chapter(
-            2, "Neon-Cup",
+            2, tr("Neon-Cup", "Neon Cup"),
             Rival(
-                "Vex", "Cup-Champion, drei Jahre in Folge",
-                "„Neue Gesichter halten bei mir selten länger als zwei Runden.“",
-                "„…Zufall. Wir sehen uns im Finale.“",
-                "„Wie erwartet. Komm wieder, wenn du schneller bist.“",
+                "Vex", tr("Cup-Champion, drei Jahre in Folge", "Cup champion, three years running"),
+                tr("„Neue Gesichter halten bei mir selten länger als zwei Runden.“", "“New faces rarely last more than two laps against me.”"),
+                tr("„…Zufall. Wir sehen uns im Finale.“", "“…Luck. See you in the final.”"),
+                tr("„Wie erwartet. Komm wieder, wenn du schneller bist.“", "“As expected. Come back when you're faster.”"),
                 0xFFF43F7F,
             ),
             listOf(
-                Mission("2-1", "Qualifikation", "Zwei Profis auf der Strecke. Komm aufs Podest, Platz 2 reicht.", 3, listOf(BotLevel.PRO, BotLevel.PRO), 2),
-                Mission("2-2", "Gedränge", "Drei Gegner, vier Runden. Halte dich aus dem Pulk raus.", 4, listOf(BotLevel.PRO, BotLevel.ROOKIE, BotLevel.PRO), 1),
-                Mission("2-3", "Vex' Revier", "Das Finale. Vex fährt wie ein Ass.", 5, listOf(BotLevel.ACE), 1),
+                Mission("2-1", tr("Qualifikation", "Qualifying"), tr("Zwei Profis auf der Strecke. Komm aufs Podest, Platz 2 reicht.", "Two pros on the track. Make the podium, second place is enough."), 3, listOf(BotLevel.PRO, BotLevel.PRO), 2),
+                Mission("2-2", tr("Gedränge", "Crowded"), tr("Drei Gegner, vier Runden. Halte dich aus dem Pulk raus.", "Three opponents, four laps. Stay out of the pack."), 4, listOf(BotLevel.PRO, BotLevel.ROOKIE, BotLevel.PRO), 1),
+                Mission("2-3", tr("Vex' Revier", "Vex's Turf"), tr("Das Finale. Vex fährt wie ein Ass.", "The final. Vex drives like an ace."), 5, listOf(BotLevel.ACE), 1),
             ),
         ),
         Chapter(
-            3, "Mitternachtsserie",
+            3, tr("Mitternachtsserie", "Midnight Series"),
             Rival(
-                "Nox", "Legende der Nachtrennen",
-                "„Nachts zählt nur eins: Wer bremst, verliert.“",
-                "„Endlich jemand, der mithält. Die Nacht gehört dir.“",
-                "„Die Strecke merkt sich jeden Fehler. Ich auch.“",
+                "Nox", tr("Legende der Nachtrennen", "Legend of the night races"),
+                tr("„Nachts zählt nur eins: Wer bremst, verliert.“", "“At night only one thing counts: whoever brakes, loses.”"),
+                tr("„Endlich jemand, der mithält. Die Nacht gehört dir.“", "“Finally someone who keeps up. The night is yours.”"),
+                tr("„Die Strecke merkt sich jeden Fehler. Ich auch.“", "“The track remembers every mistake. So do I.”"),
                 0xFFA78BFA,
             ),
             listOf(
-                Mission("3-1", "Schattenstart", "Ein Ass und ein Profi. Platz 2 reicht für den Einstieg.", 4, listOf(BotLevel.ACE, BotLevel.PRO), 2),
-                Mission("3-2", "Langstrecke", "Acht Runden gegen zwei Asse. Gleichmäßig fahren gewinnt.", 8, listOf(BotLevel.ACE, BotLevel.ACE), 1),
-                Mission("3-3", "Nox", "Das letzte Rennen. Nox fährt als Legende.", 5, listOf(BotLevel.LEGEND), 1),
+                Mission("3-1", tr("Schattenstart", "Shadow Start"), tr("Ein Ass und ein Profi. Platz 2 reicht für den Einstieg.", "An ace and a pro. Second place is enough to get in."), 4, listOf(BotLevel.ACE, BotLevel.PRO), 2),
+                Mission("3-2", tr("Langstrecke", "Long Haul"), tr("Acht Runden gegen zwei Asse. Gleichmäßig fahren gewinnt.", "Eight laps against two aces. Steady driving wins."), 8, listOf(BotLevel.ACE, BotLevel.ACE), 1),
+                Mission("3-3", "Nox", tr("Das letzte Rennen. Nox fährt als Legende.", "The last race. Nox drives as a legend."), 5, listOf(BotLevel.LEGEND), 1),
             ),
         ),
     )

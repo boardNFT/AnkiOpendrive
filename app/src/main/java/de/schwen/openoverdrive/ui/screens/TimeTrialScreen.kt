@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -79,10 +80,10 @@ fun TimeTrialScreen(onBack: () -> Unit, onGarage: () -> Unit) {
 
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
-            ScreenHeader("Zeitfahren", "Jag deine Bestzeit", onBack = { Fleet.stopAll(); onBack() })
+            ScreenHeader(tr("Zeitfahren", "Time trial"), tr("Jag deine Bestzeit", "Chase your best lap"), onBack = { Fleet.stopAll(); onBack() })
             if (car == null) {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                    de.schwen.openoverdrive.ui.components.NoCarsHint("Verbinde zuerst ein Auto, dann jagst du deine Bestzeit.", onGarage)
+                    de.schwen.openoverdrive.ui.components.NoCarsHint(tr("Verbinde zuerst ein Auto, dann jagst du deine Bestzeit.", "Connect a car first, then chase your best lap."), onGarage)
                 }
                 return@Column
             }
@@ -118,26 +119,26 @@ fun TimeTrialScreen(onBack: () -> Unit, onGarage: () -> Unit) {
             NeonCard(Modifier.fillMaxWidth(), glow = Neon.Amber) {
                 Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     val running = p?.lapStartMs?.let { now - it }
-                    Text("AKTUELLE RUNDE", style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
-                    Text(if (running == null) "Über die Linie fahren" else formatMs(running), fontSize = if (running == null) 26.sp else 64.sp, fontWeight = FontWeight.Black, color = Neon.Text)
+                    Text(tr("AKTUELLE RUNDE", "CURRENT LAP"), style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
+                    Text(if (running == null) tr("Über die Linie fahren", "Cross the line") else formatMs(running), fontSize = if (running == null) 26.sp else 64.sp, fontWeight = FontWeight.Black, color = Neon.Text)
                     if (running != null && record != null) {
                         val delta = running - record
                         Text(
-                            (if (delta > 0) "+" else "−") + formatMs(kotlin.math.abs(delta)) + " zum Rekord",
+                            (if (delta > 0) "+" else "−") + formatMs(kotlin.math.abs(delta)) + tr(" zum Rekord", " to the record"),
                             color = if (delta > 0) Neon.Red else Neon.Green, style = MaterialTheme.typography.titleMedium
                         )
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        StatBlock("Letzte", formatMs(p?.lastLapMs))
-                        StatBlock("Beste heute", formatMs(p?.bestLapMs), color = Neon.Cyan)
-                        StatBlock("Rekord", formatMs(record), color = Neon.Amber)
-                        StatBlock("Runden", "$lapCount")
+                        StatBlock(tr("Letzte", "Last"), formatMs(p?.lastLapMs))
+                        StatBlock(tr("Beste heute", "Best today"), formatMs(p?.bestLapMs), color = Neon.Cyan)
+                        StatBlock(tr("Rekord", "Record"), formatMs(record), color = Neon.Amber)
+                        StatBlock(tr("Runden", "Laps"), "$lapCount")
                     }
                 }
             }
             AnimatedVisibility(recordBanner, enter = fadeIn() + scaleIn(), exit = fadeOut()) {
-                Text("NEUER REKORD!", fontSize = 34.sp, fontWeight = FontWeight.Black, color = Neon.Amber, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+                Text(tr("NEUER REKORD!", "NEW RECORD!"), fontSize = 34.sp, fontWeight = FontWeight.Black, color = Neon.Amber, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
             }
             // Recent laps
             if (!p?.lapTimes.isNullOrEmpty()) {
@@ -157,11 +158,11 @@ fun TimeTrialScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                     LaneStrip(car, Modifier.fillMaxWidth().height(70.dp))
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BigPad(Icons.AutoMirrored.Outlined.ArrowBack, "Links", Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(address, -1) }
-                        BigPad(Icons.AutoMirrored.Outlined.ArrowForward, "Rechts", Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(address, +1) }
+                        BigPad(Icons.AutoMirrored.Outlined.ArrowBack, tr("Links", "Left"), Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(address, -1) }
+                        BigPad(Icons.AutoMirrored.Outlined.ArrowForward, tr("Rechts", "Right"), Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(address, +1) }
                     }
                     Spacer(Modifier.height(10.dp))
-                    NeonButton("Stopp", brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) { throttle = 0f; Fleet.brake(address) }
+                    NeonButton(tr("Stopp", "Stop"), brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) { throttle = 0f; Fleet.brake(address) }
                 }
                 Spacer(Modifier.width(12.dp))
                 ThrottleSlider(

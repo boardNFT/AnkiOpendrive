@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -79,12 +80,12 @@ fun CareerScreen(onBack: () -> Unit, onGarage: () -> Unit) {
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
             val subtitle = when {
-                inRace -> active?.let { "Mission ${it.id} · ${it.title}" }
-                result != null -> "Auswertung"
+                inRace -> active?.let { tr("Mission ${it.id} · ${it.title}", "Mission ${it.id} · ${it.title}") }
+                result != null -> tr("Auswertung", "Result")
                 briefing != null -> "Briefing"
-                else -> "${stars.values.sum()} von ${Career.maxStars} Sternen"
+                else -> tr("${stars.values.sum()} von ${Career.maxStars} Sternen", "${stars.values.sum()} of ${Career.maxStars} stars")
             }
-            ScreenHeader("Karriere", subtitle, onBack = {
+            ScreenHeader(tr("Karriere", "Career"), subtitle, onBack = {
                 when {
                     active != null -> Career.leave()
                     briefing != null -> briefing = null
@@ -110,7 +111,7 @@ fun CareerScreen(onBack: () -> Unit, onGarage: () -> Unit) {
 private fun ChapterList(stars: Map<String, Int>, onPick: (Mission) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text(
-            "Drei Ligen, drei Rivalen. Jeder Sieg schaltet die nächste Mission frei.",
+            tr("Drei Ligen, drei Rivalen. Jeder Sieg schaltet die nächste Mission frei.", "Three leagues, three rivals. Every win unlocks the next mission."),
             color = Neon.Muted, style = MaterialTheme.typography.bodyMedium
         )
         Spacer(Modifier.height(16.dp))
@@ -132,9 +133,9 @@ private fun ChapterCard(ch: Chapter, stars: Map<String, Int>, onPick: (Mission) 
                 RivalBadge(ch.rival.name, rivalColor, 52)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("KAPITEL ${ch.id}", style = MaterialTheme.typography.labelSmall, color = rivalColor)
+                    Text(tr("KAPITEL ${ch.id}", "CHAPTER ${ch.id}"), style = MaterialTheme.typography.labelSmall, color = rivalColor)
                     Text(ch.name, style = MaterialTheme.typography.titleLarge, color = Neon.Text)
-                    Text("Rivale: ${ch.rival.name} · ${ch.rival.title}", style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
+                    Text(tr("Rivale: ${ch.rival.name} · ${ch.rival.title}", "Rival: ${ch.rival.name} · ${ch.rival.title}"), style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
                 }
                 Text("${ch.missions.sumOf { stars[it.id] ?: 0 }}/${ch.missions.size * 3}", color = Neon.Amber, style = MaterialTheme.typography.titleMedium)
             }
@@ -153,7 +154,7 @@ private fun ChapterCard(ch: Chapter, stars: Map<String, Int>, onPick: (Mission) 
                     Text(m.id, color = if (open) rivalColor else Neon.Muted, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(40.dp))
                     Column(Modifier.weight(1f)) {
                         Text(m.title, color = if (open) Neon.Text else Neon.Muted, style = MaterialTheme.typography.titleMedium)
-                        Text("${m.laps} Runden · ${m.bots.size} Gegner", color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
+                        Text(tr("${m.laps} Runden · ${m.bots.size} Gegner", "${m.laps} laps · ${m.bots.size} opponents"), color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
                     }
                     if (open) StarRow(stars[m.id] ?: 0, 18) else Icon(Icons.Outlined.Lock, null, tint = Neon.Muted, modifier = Modifier.size(18.dp))
                 }
@@ -189,7 +190,7 @@ private fun StarRow(n: Int, sizeDp: Int) {
     }
 }
 
-private fun goalText(m: Mission) = if (m.goalPlace == 1) "Gewinne das Rennen" else "Komm unter die ersten ${m.goalPlace}"
+private fun goalText(m: Mission) = if (m.goalPlace == 1) tr("Gewinne das Rennen", "Win the race") else tr("Komm unter die ersten ${m.goalPlace}", "Finish in the top ${m.goalPlace}")
 
 @Composable
 private fun Briefing(m: Mission, cars: Map<String, CarState>, onGarage: () -> Unit, onStart: (String, List<String>) -> Unit) {
@@ -219,21 +220,21 @@ private fun Briefing(m: Mission, cars: Map<String, CarState>, onGarage: () -> Un
             Spacer(Modifier.height(14.dp))
             NeonCard(Modifier.fillMaxWidth(), glow = Neon.Amber) {
                 Column(Modifier.padding(14.dp)) {
-                    Info("Runden", "${m.laps}")
-                    Info("Gegner", m.bots.joinToString(", ") { "KI ${it.label}" })
+                    Info(tr("Runden", "Laps"), "${m.laps}")
+                    Info(tr("Gegner", "Opponents"), m.bots.joinToString(", ") { tr("KI ${it.label}", "AI ${it.label}") })
                     Spacer(Modifier.height(8.dp))
                     StarGoal(1, goalText(m))
-                    StarGoal(2, "Gewinne das Rennen")
-                    StarGoal(3, "Gewinne mit mindestens ${Career.DOMINANT_LEAD_MS / 1000} s Vorsprung")
+                    StarGoal(2, tr("Gewinne das Rennen", "Win the race"))
+                    StarGoal(3, tr("Gewinne mit mindestens ${Career.DOMINANT_LEAD_MS / 1000} s Vorsprung", "Win with a lead of at least ${Career.DOMINANT_LEAD_MS / 1000} s"))
                 }
             }
             Spacer(Modifier.height(16.dp))
-            SectionTitle("Dein Auto")
+            SectionTitle(tr("Dein Auto", "Your car"))
             Spacer(Modifier.height(8.dp))
             if (ready.isEmpty()) {
-                Text("Noch kein Auto verbunden. In der Garage kannst du Autos verbinden oder den Demo-Modus starten.", color = Neon.Muted)
+                Text(tr("Noch kein Auto verbunden. In der Garage kannst du Autos verbinden oder den Demo-Modus starten.", "No car connected yet. In the garage you can connect cars or start demo mode."), color = Neon.Muted)
                 Spacer(Modifier.height(10.dp))
-                GhostButton("Zur Garage", modifier = Modifier.fillMaxWidth(), onClick = onGarage)
+                GhostButton(tr("Zur Garage", "To the garage"), modifier = Modifier.fillMaxWidth(), onClick = onGarage)
             } else {
                 ready.forEach { c ->
                     val sel = c.address == me
@@ -244,25 +245,25 @@ private fun Briefing(m: Mission, cars: Map<String, CarState>, onGarage: () -> Un
                             }
                             Spacer(Modifier.width(10.dp))
                             Text(c.displayName, color = Neon.Text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            Text(if (sel) "DU" else "KI", color = if (sel) Neon.Green else Neon.Muted, style = MaterialTheme.typography.labelLarge)
+                            Text(if (sel) tr("DU", "YOU") else tr("KI", "AI"), color = if (sel) Neon.Green else Neon.Muted, style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
                 if (bots.size < m.bots.size) {
                     Text(
-                        if (bots.isEmpty()) "Du brauchst mindestens ein zweites Auto als Gegner. Verbinde mehr Autos oder nutze den Demo-Modus in der Garage."
-                        else "Nur ${bots.size} von ${m.bots.size} Gegnern verfügbar. Die Mission läuft trotzdem, ist aber leichter.",
+                        if (bots.isEmpty()) tr("Du brauchst mindestens ein zweites Auto als Gegner. Verbinde mehr Autos oder nutze den Demo-Modus in der Garage.", "You need at least a second car as an opponent. Connect more cars or use demo mode in the garage.")
+                        else tr("Nur ${bots.size} von ${m.bots.size} Gegnern verfügbar. Die Mission läuft trotzdem, ist aber leichter.", "Only ${bots.size} of ${m.bots.size} opponents available. The mission still runs, but it is easier."),
                         color = Neon.Amber, style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(Modifier.height(8.dp))
-                    GhostButton("Mehr Autos in der Garage", modifier = Modifier.fillMaxWidth(), onClick = onGarage)
+                    GhostButton(tr("Mehr Autos in der Garage", "More cars in the garage"), modifier = Modifier.fillMaxWidth(), onClick = onGarage)
                 }
             }
             Spacer(Modifier.height(12.dp))
         }
         val myCar = me
         NeonButton(
-            "Mission starten", icon = Icons.Outlined.Flag,
+            tr("Mission starten", "Start mission"), icon = Icons.Outlined.Flag,
             enabled = myCar != null && others.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         ) { if (myCar != null) onStart(myCar, others) }
@@ -296,20 +297,20 @@ private fun ResultView(r: CareerResult, stars: Map<String, Int>, onRetry: () -> 
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(20.dp))
-            Text(if (won) "MISSION GESCHAFFT" else "NICHT GESCHAFFT", style = MaterialTheme.typography.headlineMedium, color = if (won) Neon.Green else Neon.Red)
+            Text(if (won) tr("MISSION GESCHAFFT", "MISSION COMPLETE") else tr("NICHT GESCHAFFT", "NOT COMPLETED"), style = MaterialTheme.typography.headlineMedium, color = if (won) Neon.Green else Neon.Red)
             Spacer(Modifier.height(6.dp))
-            Text("Platz ${r.place}", fontSize = 64.sp, fontWeight = FontWeight.Black, color = placeColor(r.place))
+            Text(tr("Platz ${r.place}", "Place ${r.place}"), fontSize = 64.sp, fontWeight = FontWeight.Black, color = placeColor(r.place))
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 repeat(3) { i -> PopStar(i < r.stars, delayMs = 250L * i) }
             }
             if (r.newBest) {
                 Spacer(Modifier.height(8.dp))
-                Text("Neuer Bestwert für diese Mission!", color = Neon.Amber, style = MaterialTheme.typography.titleMedium)
+                Text(tr("Neuer Bestwert für diese Mission!", "New best for this mission!"), color = Neon.Amber, style = MaterialTheme.typography.titleMedium)
             }
             r.leadMs?.let {
                 Spacer(Modifier.height(4.dp))
-                Text("Vorsprung: ${formatMs(it)}", color = Neon.Muted)
+                Text(tr("Vorsprung: ${formatMs(it)}", "Lead: ${formatMs(it)}"), color = Neon.Muted)
             }
             Spacer(Modifier.height(24.dp))
             NeonCard(Modifier.fillMaxWidth(), glow = rivalColor) {
@@ -321,14 +322,14 @@ private fun ResultView(r: CareerResult, stars: Map<String, Int>, onRetry: () -> 
             }
             if (won && next == null) {
                 Spacer(Modifier.height(20.dp))
-                Text("Karriere abgeschlossen. Hol dir jetzt alle ${Career.maxStars} Sterne!", color = Neon.Violet, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
+                Text(tr("Karriere abgeschlossen. Hol dir jetzt alle ${Career.maxStars} Sterne!", "Career complete. Now go for all ${Career.maxStars} stars!"), color = Neon.Violet, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NeonButton("Nochmal", icon = Icons.Outlined.Replay, brush = Neon.warmGradient, modifier = Modifier.weight(1f), onClick = onRetry)
-            NeonButton("Weiter", brush = Neon.coolGradient, enabled = nextOpen, modifier = Modifier.weight(1f), onClick = onNext)
+            NeonButton(tr("Nochmal", "Retry"), icon = Icons.Outlined.Replay, brush = Neon.warmGradient, modifier = Modifier.weight(1f), onClick = onRetry)
+            NeonButton(tr("Weiter", "Next"), brush = Neon.coolGradient, enabled = nextOpen, modifier = Modifier.weight(1f), onClick = onNext)
         }
-        GhostButton("Zur Übersicht", modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), onClick = onMap)
+        GhostButton(tr("Zur Übersicht", "Overview"), modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), onClick = onMap)
     }
 }
 

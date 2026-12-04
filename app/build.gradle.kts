@@ -12,7 +12,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "1.4.1"
+        versionName = "1.5.0"
         vectorDrawables.useSupportLibrary = true
     }
 

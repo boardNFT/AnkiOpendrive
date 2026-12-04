@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -89,10 +90,10 @@ fun BattleScreen(onBack: () -> Unit, onGarage: () -> Unit) {
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
             ScreenHeader("Battle", when (battle.phase) {
-                Battle.Phase.SETUP -> "Wähle deine Kämpfer"
-                Battle.Phase.COUNTDOWN -> "Waffen laden …"
-                Battle.Phase.RUNNING -> "Erster mit ${battle.koTarget} K.O.s gewinnt"
-                Battle.Phase.FINISHED -> "Kampf vorbei"
+                Battle.Phase.SETUP -> tr("Wähle deine Kämpfer", "Choose your fighters")
+                Battle.Phase.COUNTDOWN -> tr("Waffen laden …", "Charging weapons …")
+                Battle.Phase.RUNNING -> tr("Erster mit ${battle.koTarget} K.O.s gewinnt", "First to ${battle.koTarget} KOs wins")
+                Battle.Phase.FINISHED -> tr("Kampf vorbei", "Fight over")
             }, onBack = { Battle.abort(); onBack() })
             when (battle.phase) {
                 Battle.Phase.SETUP -> BattleSetup(cars, onGarage)
@@ -112,21 +113,21 @@ private fun BattleSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
     ready.forEachIndexed { i, c -> if (roles[c.address] == null) roles[c.address] = if (i == 0) "me" else BotLevel.PRO.name }
     if (ready.isEmpty()) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-            de.schwen.openoverdrive.ui.components.NoCarsHint("Für eine Battle brauchst du mindestens zwei verbundene Autos.", onGarage)
+            de.schwen.openoverdrive.ui.components.NoCarsHint(tr("Für eine Battle brauchst du mindestens zwei verbundene Autos.", "A battle needs at least two connected cars."), onGarage)
         }
         return
     }
     if (ready.size < 2) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Für eine Battle brauchst du mindestens zwei verbundene Autos.", color = Neon.Muted, textAlign = TextAlign.Center)
+            Text(tr("Für eine Battle brauchst du mindestens zwei verbundene Autos.", "A battle needs at least two connected cars."), color = Neon.Muted, textAlign = TextAlign.Center)
             Spacer(Modifier.height(16.dp))
-            NeonButton("Zur Garage", onClick = onGarage)
+            NeonButton(tr("Zur Garage", "To the garage"), onClick = onGarage)
         }
         return
     }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            SectionTitle("Kämpfer")
+            SectionTitle(tr("Kämpfer", "Fighters"))
             Spacer(Modifier.height(8.dp))
             ready.forEach { c ->
                 NeonCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), glow = carColor(c)) {
@@ -138,7 +139,7 @@ private fun BattleSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            val options = listOf("off" to "Aus", "me" to "Ich") + BotLevel.values().map { it.name to "KI ${it.label}" }
+                            val options = listOf("off" to tr("Aus", "Off"), "me" to tr("Ich", "Me")) + BotLevel.values().map { it.name to tr("KI ${it.label}", "AI ${it.label}") }
                             options.forEach { (key, label) ->
                                 val sel = roles[c.address] == key
                                 val col = when (key) { "off" -> Neon.Muted; "me" -> Neon.Cyan; else -> Neon.Magenta }
@@ -157,11 +158,11 @@ private fun BattleSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
                     }
                 }
             }
-            SectionTitle("Dauer (Minuten)")
+            SectionTitle(tr("Dauer (Minuten)", "Duration (minutes)"))
             Spacer(Modifier.height(8.dp))
             ChoiceRow(listOf(2, 3, 5, 10), minutes) { minutes = it }
             Spacer(Modifier.height(12.dp))
-            SectionTitle("K.O.s zum Sieg")
+            SectionTitle(tr("K.O.s zum Sieg", "KOs to win"))
             Spacer(Modifier.height(8.dp))
             ChoiceRow(listOf(3, 5, 10, 99), kos) { kos = it }
             Spacer(Modifier.height(16.dp))
@@ -172,13 +173,13 @@ private fun BattleSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
                     Icon(weaponIcon(w), contentDescription = null, tint = weaponColor(w), modifier = Modifier.size(22.dp))
                     Spacer(Modifier.width(10.dp))
                     Column {
-                        Text("${w.label} · ${w.cost} Energie", color = Neon.Text, style = MaterialTheme.typography.titleMedium)
+                        Text(tr("${w.label} · ${w.cost} Energie", "${w.label} · ${w.cost} energy"), color = Neon.Text, style = MaterialTheme.typography.titleMedium)
                         Text(w.description, color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text("Tipp: Mit gescannter Strecke treffen Waffen nur Autos, die wirklich vor dir fahren.", color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+            Text(tr("Tipp: Mit gescannter Strecke treffen Waffen nur Autos, die wirklich vor dir fahren.", "Tip: with a scanned track, weapons only hit cars that are really ahead of you."), color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
         }
         val fighters = ready.mapNotNull { c ->
             when (val r = roles[c.address]) {
@@ -188,7 +189,7 @@ private fun BattleSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
             }
         }
         NeonButton(
-            if (fighters.size < 2) "Mindestens zwei Kämpfer" else "Kampf starten!",
+            if (fighters.size < 2) tr("Mindestens zwei Kämpfer", "At least two fighters") else tr("Kampf starten!", "Start the fight!"),
             icon = Icons.Outlined.Bolt,
             brush = Brush.linearGradient(listOf(Neon.Magenta, Neon.Amber)),
             enabled = fighters.size >= 2,
@@ -245,7 +246,7 @@ private fun BattleLive(battle: Battle.State, cars: Map<String, CarState>) {
                 val rem = battle.remainingSec
                 Text("%d:%02d".format(rem / 60, rem % 60), style = MaterialTheme.typography.displayMedium, color = if (rem < 20) Neon.Red else Neon.Text)
                 Spacer(Modifier.weight(1f))
-                Text("Ziel: ${if (battle.koTarget == 99) "∞" else battle.koTarget} K.O.", color = Neon.Muted, style = MaterialTheme.typography.titleMedium)
+                Text(tr("Ziel: ${if (battle.koTarget == 99) "∞" else battle.koTarget} K.O.", "Goal: ${if (battle.koTarget == 99) "∞" else battle.koTarget} KO"), color = Neon.Muted, style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(8.dp))
             // Fighter status cards
@@ -288,11 +289,11 @@ private fun BattleLive(battle: Battle.State, cars: Map<String, CarState>) {
                         }
                         Spacer(Modifier.weight(1f))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BigPad(Icons.AutoMirrored.Outlined.ArrowBack, "Links", Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(me.address, -1) }
-                            BigPad(Icons.AutoMirrored.Outlined.ArrowForward, "Rechts", Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(me.address, +1) }
+                            BigPad(Icons.AutoMirrored.Outlined.ArrowBack, tr("Links", "Left"), Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(me.address, -1) }
+                            BigPad(Icons.AutoMirrored.Outlined.ArrowForward, tr("Rechts", "Right"), Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(me.address, +1) }
                         }
                         Spacer(Modifier.height(8.dp))
-                        NeonButton("Abbrechen", icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) { Battle.abort() }
+                        NeonButton(tr("Abbrechen", "Cancel"), icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) { Battle.abort() }
                     }
                     Spacer(Modifier.width(10.dp))
                     var throttle by remember { mutableFloatStateOf(0f) }
@@ -305,8 +306,8 @@ private fun BattleLive(battle: Battle.State, cars: Map<String, CarState>) {
                 }
             } else {
                 Spacer(Modifier.weight(1f))
-                Text("Nur KI-Fahrer: Lehn dich zurück und schau zu.", color = Neon.Muted)
-                NeonButton("Abbrechen", icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Battle.abort() }
+                Text(tr("Nur KI-Fahrer: Lehn dich zurück und schau zu.", "AI drivers only: lean back and watch."), color = Neon.Muted)
+                NeonButton(tr("Abbrechen", "Cancel"), icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) { Battle.abort() }
             }
         }
         if (battle.phase == Battle.Phase.COUNTDOWN) {
@@ -328,8 +329,8 @@ private fun FighterRow(f: Fighter, car: CarState?, now: Long, isMe: Boolean) {
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text((car?.displayName ?: "?") + if (isMe) " · Du" else f.bot?.let { " · KI ${it.label}" } ?: "", color = Neon.Text, style = MaterialTheme.typography.titleMedium)
-                    if (shield) { Spacer(Modifier.width(6.dp)); Icon(Icons.Outlined.Security, contentDescription = "Schild", tint = Neon.Green, modifier = Modifier.size(16.dp)) }
+                    Text((car?.displayName ?: "?") + if (isMe) tr(" · Du", " · You") else f.bot?.let { tr(" · KI ${it.label}", " · AI ${it.label}") } ?: "", color = Neon.Text, style = MaterialTheme.typography.titleMedium)
+                    if (shield) { Spacer(Modifier.width(6.dp)); Icon(Icons.Outlined.Security, contentDescription = tr("Schild", "Shield"), tint = Neon.Green, modifier = Modifier.size(16.dp)) }
                     if (down) { Spacer(Modifier.width(6.dp)); Text("K.O.", color = Neon.Red, style = MaterialTheme.typography.labelLarge) }
                 }
                 Bar(f.hp / 100f, if (f.hp < 30) Neon.Red else Neon.Green)
@@ -391,26 +392,26 @@ private fun BattleResult(battle: Battle.State, cars: Map<String, CarState>) {
             ranked.firstOrNull()?.let { w ->
                 val c = cars[w.address]
                 Spacer(Modifier.height(10.dp))
-                Text("SIEGER", style = MaterialTheme.typography.labelLarge, color = Neon.Amber)
+                Text(tr("SIEGER", "WINNER"), style = MaterialTheme.typography.labelLarge, color = Neon.Amber)
                 Box(Modifier.fillMaxWidth(0.8f).height(110.dp)) {
                     CarGlyph(c?.let { carColor(it) } ?: Neon.Amber, c?.model?.accent ?: Neon.Text, truck = c?.isTruck ?: false, modelId = c?.modelId, modifier = Modifier.fillMaxSize())
                 }
                 Text(c?.displayName ?: "?", style = MaterialTheme.typography.displayMedium, color = Neon.Text)
-                Text("${w.kos} K.O.s · ${w.downs}× ausgeschaltet", color = Neon.Muted)
+                Text(tr("${w.kos} K.O.s · ${w.downs}× ausgeschaltet", "${w.kos} KOs · knocked out ${w.downs}×"), color = Neon.Muted)
             }
             Spacer(Modifier.height(20.dp))
             ranked.forEachIndexed { i, f ->
                 val c = cars[f.address]
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}", style = MaterialTheme.typography.titleLarge, color = Neon.Amber, modifier = Modifier.width(32.dp))
-                    Text((c?.displayName ?: "?") + (f.bot?.let { " · KI ${it.label}" } ?: " · Du"), color = Neon.Text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Text("${f.kos} K.O. / ${f.downs} Down", color = Neon.Muted)
+                    Text((c?.displayName ?: "?") + (f.bot?.let { tr(" · KI ${it.label}", " · AI ${it.label}") } ?: tr(" · Du", " · You")), color = Neon.Text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(tr("${f.kos} K.O. / ${f.downs} Down", "${f.kos} KO / ${f.downs} down"), color = Neon.Muted)
                 }
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NeonButton("Revanche", icon = Icons.Outlined.Replay, modifier = Modifier.weight(1f)) { Battle.start() }
-            NeonButton("Neue Battle", brush = Neon.coolGradient, modifier = Modifier.weight(1f)) { Battle.abort() }
+            NeonButton(tr("Revanche", "Rematch"), icon = Icons.Outlined.Replay, modifier = Modifier.weight(1f)) { Battle.start() }
+            NeonButton(tr("Neue Battle", "New battle"), brush = Neon.coolGradient, modifier = Modifier.weight(1f)) { Battle.abort() }
         }
     }
 }

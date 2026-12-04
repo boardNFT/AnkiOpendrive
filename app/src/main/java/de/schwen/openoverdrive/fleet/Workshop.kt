@@ -1,5 +1,7 @@
 package de.schwen.openoverdrive.fleet
 
+import de.schwen.openoverdrive.trKey
+import de.schwen.openoverdrive.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -12,23 +14,29 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /** Verdict of the battery load test. */
-enum class BatteryVerdict(val label: String, val text: String) {
+enum class BatteryVerdict(private val labelDe: String, private val textDe: String) {
     GOOD("Akku in Ordnung", "Die Spannung bleibt unter Last stabil."),
     WEAK("Akku schwächelt", "Die Spannung sackt unter Last spürbar ab. Das Auto fährt noch, hält aber nicht lange durch."),
     WORN("Akku verschlissen", "Die Spannung bricht unter Last stark ein. Meist hilft nur ein neuer Akku."),
     SHUTDOWN("Schaltet unter Last ab", "Das Auto hat sich während der Fahrt abgeschaltet. Das passiert, wenn ein verschlissener Akku unter Last zusammenbricht. Meist hilft nur ein neuer Akku."),
     EMPTY("Akku fast leer", "Schon im Stand ist die Spannung niedrig. Erst voll laden, dann erneut testen."),
     NOT_MOVING("Auto fährt nicht", "Das Auto hat sich nicht bewegt. Steht es noch auf dem Ladegerät oder nicht richtig auf der Strecke?"),
-    NO_DATA("Keine Messwerte", "Das Auto hat keine Spannung gemeldet. Verbindung prüfen und erneut testen."),
+    NO_DATA("Keine Messwerte", "Das Auto hat keine Spannung gemeldet. Verbindung prüfen und erneut testen.");
+
+    val label: String get() = trKey(labelDe)
+    val text: String get() = trKey(textDe)
 }
 
 /** Verdict of the charger test. */
-enum class ChargeVerdict(val label: String, val text: String) {
+enum class ChargeVerdict(private val labelDe: String, private val textDe: String) {
     FULL("Voll geladen", "Das Auto steht auf dem Lader und der Akku ist voll."),
     CHARGING("Lädt", "Die Spannung steigt, der Akku nimmt Strom an."),
     NOT_CHARGING("Lädt nicht", "Das Auto steht auf dem Lader, aber die Spannung steigt nicht. Kontakte reinigen. Bleibt es so, nimmt der Akku keine Ladung mehr an."),
     NO_CONTACT("Kein Ladekontakt", "Das Auto meldet nicht, dass es auf dem Lader steht. Richtig aufsetzen und Kontakte reinigen."),
-    NO_DATA("Keine Messwerte", "Das Auto hat keine Spannung gemeldet."),
+    NO_DATA("Keine Messwerte", "Das Auto hat keine Spannung gemeldet.");
+
+    val label: String get() = trKey(labelDe)
+    val text: String get() = trKey(textDe)
 }
 
 data class BatteryTest(
@@ -43,7 +51,10 @@ data class BatteryTest(
     val shutdownAfterS: Int? = null,
     val verdict: BatteryVerdict? = null,
 ) {
-    enum class Phase(val label: String) { REST("Messung im Stand"), LOAD("Fahrt unter Last"), RECOVER("Erholung"), DONE("Fertig") }
+    enum class Phase(private val labelDe: String) {
+        REST("Messung im Stand"), LOAD("Fahrt unter Last"), RECOVER("Erholung"), DONE("Fertig");
+        val label: String get() = trKey(labelDe)
+    }
     val sagMv: Int? get() = if (restMv != null && loadAvgMv != null) restMv - loadAvgMv else null
 }
 
@@ -117,24 +128,24 @@ object Workshop {
                 val now = System.currentTimeMillis()
                 val el = ((now - t0) / 1000).toInt()
                 val cs = car(address)
-                if (cs?.isReady != true) { reason = "Auto hat abgeschaltet"; break }
+                if (cs?.isReady != true) { reason = tr("Auto hat abgeschaltet", "Car switched off"); break }
                 if (cs.speedMmps > 100) moved = true
-                if (!moved && el > 6) { Fleet.brake(address); _runtime.value = st.copy(done = true, elapsedS = el, endReason = "Auto fährt nicht", verdict = BatteryVerdict.NOT_MOVING); return@launch }
+                if (!moved && el > 6) { Fleet.brake(address); _runtime.value = st.copy(done = true, elapsedS = el, endReason = tr("Auto fährt nicht", "Car doesn't move"), verdict = BatteryVerdict.NOT_MOVING); return@launch }
                 Fleet.requestBattery(address)
                 // keep it going, some cars stop after a lane glitch
                 if (el % 20 == 0) Fleet.setSpeed(address, RUNTIME_SPEED, 800)
                 val recent = cs.batteryLog.filter { it.first >= now - 10_000 }.map { it.second }
                 st = st.copy(elapsedS = el, lastMv = cs.batteryMv)
                 _runtime.value = st
-                if (recent.size >= 3 && el > 30 && recent.average() < RUNTIME_STOP_MV) { reason = "Akku leer gefahren"; break }
-                if (el >= RUNTIME_MAX_S) { reason = "30 Minuten erreicht"; break }
+                if (recent.size >= 3 && el > 30 && recent.average() < RUNTIME_STOP_MV) { reason = tr("Akku leer gefahren", "Battery run down"); break }
+                if (el >= RUNTIME_MAX_S) { reason = tr("30 Minuten erreicht", "30 minutes reached"); break }
             }
             Fleet.brake(address)
             val min = st.elapsedS / 60f
             val v = when {
                 st.elapsedS >= RUNTIME_MAX_S || min >= 15 -> BatteryVerdict.GOOD
                 min >= 8 -> BatteryVerdict.WEAK
-                reason == "Auto hat abgeschaltet" && min < 3 -> BatteryVerdict.SHUTDOWN
+                reason == tr("Auto hat abgeschaltet", "Car switched off") && min < 3 -> BatteryVerdict.SHUTDOWN
                 else -> BatteryVerdict.WORN
             }
             st = st.copy(done = true, endReason = reason, verdict = v)
@@ -166,8 +177,8 @@ object Workshop {
 
     /** Why the load test can't start right now, or null if it can. */
     fun loadTestBlocker(c: CarState): String? = when {
-        !c.isReady -> "Das Auto ist nicht verbunden."
-        c.onCharger == true -> "Das Auto steht auf dem Ladegerät. Nimm es herunter und stell es auf die Strecke. Auf dem Lader misst man nur die Ladespannung."
+        !c.isReady -> tr("Das Auto ist nicht verbunden.", "The car is not connected.")
+        c.onCharger == true -> tr("Das Auto steht auf dem Ladegerät. Nimm es herunter und stell es auf die Strecke. Auf dem Lader misst man nur die Ladespannung.", "The car is on the charger. Take it off and put it on the track. On the charger you only see the charging voltage.")
         else -> null
     }
 
@@ -333,18 +344,18 @@ object Workshop {
     /** Plain-language hints for a car, based on what we know about it. */
     fun hints(car: CarState): List<String> {
         val out = mutableListOf<String>()
-        if (car.advLowBattery == true || car.lowBattery) out += "Das Auto meldet selbst: Akku schwach."
-        if (car.onCharger == true || (!car.isReady && car.advOnCharger == true)) out += "Das Auto steht auf dem Ladegerät. Die angezeigte Spannung ist dann die Ladespannung und sagt wenig über den Akku."
-        if (car.advFullBattery == true) out += "Das Auto meldet: Akku voll."
+        if (car.advLowBattery == true || car.lowBattery) out += tr("Das Auto meldet selbst: Akku schwach.", "The car itself reports: battery low.")
+        if (car.onCharger == true || (!car.isReady && car.advOnCharger == true)) out += tr("Das Auto steht auf dem Ladegerät. Die angezeigte Spannung ist dann die Ladespannung und sagt wenig über den Akku.", "The car is on the charger. The voltage shown is then the charging voltage and says little about the battery.")
+        if (car.advFullBattery == true) out += tr("Das Auto meldet: Akku voll.", "The car reports: battery full.")
         car.batteryMv?.let { mv ->
-            if (mv < 3600 && car.onCharger != true) out += "Spannung ${"%.2f".format(mv / 1000f)} V ist sehr niedrig. Laden!"
+            if (mv < 3600 && car.onCharger != true) out += tr("Spannung ${"%.2f".format(mv / 1000f)} V ist sehr niedrig. Laden!", "Voltage ${"%.2f".format(mv / 1000f)} V is very low. Charge it!")
         }
         if (car.connectFailures > 0 && !car.isReady) {
-            out += "Verbindung ${car.connectFailures}× fehlgeschlagen" + (car.lastError?.let { ": $it." } ?: ".")
-            if ((car.rssi ?: 0) < -85) out += "Signal ist schwach (${car.rssi} dBm). Handy näher ans Auto halten."
-            out += "Tipp: Auto kurz aufs Ladegerät stellen und wieder herunternehmen. Das weckt es auf und startet es neu."
+            out += tr("Verbindung ${car.connectFailures}× fehlgeschlagen", "Connection failed ${car.connectFailures}×") + (car.lastError?.let { ": $it." } ?: ".")
+            if ((car.rssi ?: 0) < -85) out += tr("Signal ist schwach (${car.rssi} dBm). Handy näher ans Auto halten.", "Signal is weak (${car.rssi} dBm). Hold the phone closer to the car.")
+            out += tr("Tipp: Auto kurz aufs Ladegerät stellen und wieder herunternehmen. Das weckt es auf und startet es neu.", "Tip: put the car on the charger briefly and take it off again. That wakes it up and restarts it.")
         }
-        if (car.drops >= 2) out += "Die Verbindung ist ${car.drops}× abgerissen. Häufige Ursache: schwacher Akku, der unter Last einbricht. Belastungstest machen."
+        if (car.drops >= 2) out += tr("Die Verbindung ist ${car.drops}× abgerissen. Häufige Ursache: schwacher Akku, der unter Last einbricht. Belastungstest machen.", "The connection dropped ${car.drops}×. Common cause: a weak battery that collapses under load. Run a load test.")
         return out
     }
 }

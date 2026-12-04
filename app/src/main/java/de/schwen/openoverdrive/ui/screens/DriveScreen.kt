@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,14 +89,14 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
 
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
-            ScreenHeader("Fahren", car?.let { "${it.displayName} · ${it.model?.series ?: ""}" } ?: "Kein Auto verbunden", onBack = {
+            ScreenHeader(tr("Fahren", "Drive"), car?.let { "${it.displayName} · ${it.model?.series ?: ""}" } ?: tr("Kein Auto verbunden", "No car connected"), onBack = {
                 Fleet.stopAll(); onBack()
             }) {
                 if (car != null) BatteryPill(car.batteryPct, car.onCharger)
             }
             if (car == null) {
                 Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                    de.schwen.openoverdrive.ui.components.NoCarsHint("Verbinde zuerst ein Auto in der Garage.", onGarage)
+                    de.schwen.openoverdrive.ui.components.NoCarsHint(tr("Verbinde zuerst ein Auto in der Garage.", "Connect a car in the garage first."), onGarage)
                 }
                 return@Column
             }
@@ -149,23 +150,23 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                     LaneStrip(car, Modifier.fillMaxWidth().height(70.dp))
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BigPad(Icons.AutoMirrored.Outlined.ArrowBack, "Links", Neon.Cyan, Modifier.weight(1f)) {
+                        BigPad(Icons.AutoMirrored.Outlined.ArrowBack, tr("Links", "Left"), Neon.Cyan, Modifier.weight(1f)) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             Fleet.shiftLane(address, -1)
                         }
-                        BigPad(Icons.AutoMirrored.Outlined.ArrowForward, "Rechts", Neon.Cyan, Modifier.weight(1f)) {
+                        BigPad(Icons.AutoMirrored.Outlined.ArrowForward, tr("Rechts", "Right"), Neon.Cyan, Modifier.weight(1f)) {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             Fleet.shiftLane(address, +1)
                         }
                     }
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        BigPad(Icons.Outlined.PanTool, "Bremse", Neon.Red, Modifier.weight(1f)) {
+                        BigPad(Icons.Outlined.PanTool, tr("Bremse", "Brake"), Neon.Red, Modifier.weight(1f)) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             throttle = 0f
                             Fleet.brake(address)
                         }
-                        BigPad(Icons.Outlined.Undo, "Wenden", Neon.Amber, Modifier.weight(1f)) {
+                        BigPad(Icons.Outlined.Undo, tr("Wenden", "U-turn"), Neon.Amber, Modifier.weight(1f)) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             Fleet.uTurn(address)
                         }
@@ -185,7 +186,7 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                             )
                         }
                         Icon(
-                            Icons.Outlined.Highlight, contentDescription = "Scheinwerfer",
+                            Icons.Outlined.Highlight, contentDescription = tr("Scheinwerfer", "Headlights"),
                             tint = if (car.headlights) Neon.Amber else Neon.Muted,
                             modifier = Modifier.size(28.dp).clickable { Fleet.setLights(address, car.lightColor, !car.headlights) }
                         )
@@ -202,7 +203,7 @@ fun DriveScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                 )
             }
             NeonButton(
-                "Alle stoppen",
+                tr("Alle stoppen", "Stop all"),
                 brush = Neon.warmGradient,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
                 onClick = {

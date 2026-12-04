@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import android.Manifest
 import android.os.Build
 import androidx.compose.animation.core.LinearEasing
@@ -69,7 +70,7 @@ import de.schwen.openoverdrive.ui.theme.Neon
 fun ScreenHeader(title: String, subtitle: String? = null, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Zurück", tint = Neon.Text)
+            Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = tr("Zurück", "Back"), tint = Neon.Text)
         }
         Column(Modifier.weight(1f)) {
             Text(title.uppercase(), style = MaterialTheme.typography.headlineMedium, color = Neon.Text)
@@ -95,11 +96,11 @@ fun BlePermissionGate(content: @Composable () -> Unit) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Outlined.BluetoothSearching, contentDescription = null, tint = Neon.Cyan, modifier = Modifier.size(64.dp))
             Spacer(Modifier.height(16.dp))
-            Text("Bluetooth-Zugriff nötig", style = MaterialTheme.typography.headlineMedium, color = Neon.Text)
+            Text(tr("Bluetooth-Zugriff nötig", "Bluetooth access needed"), style = MaterialTheme.typography.headlineMedium, color = Neon.Text)
             Spacer(Modifier.height(8.dp))
-            Text("Damit OpenDrive deine Autos finden und steuern kann, erlaube bitte „Geräte in der Nähe“.", color = Neon.Muted)
+            Text(tr("Damit OpenDrive deine Autos finden und steuern kann, erlaube bitte „Geräte in der Nähe“.", "To find and control your cars, OpenDrive needs the “Nearby devices” permission."), color = Neon.Muted)
             Spacer(Modifier.height(20.dp))
-            NeonButton("Erlauben", onClick = { state.launchMultiplePermissionRequest() })
+            NeonButton(tr("Erlauben", "Allow"), onClick = { state.launchMultiplePermissionRequest() })
         }
     }
 }
@@ -109,7 +110,7 @@ fun GarageScreen(onBack: () -> Unit, onDrive: () -> Unit, onOpenCar: (String) ->
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp)) {
             val scanning by Fleet.scanning.collectAsState()
-            ScreenHeader("Garage", if (scanning) "Suche nach Autos …" else "Suche pausiert", onBack) {
+            ScreenHeader("Garage", if (scanning) tr("Suche nach Autos …", "Searching for cars …") else tr("Suche pausiert", "Search paused"), onBack) {
                 RadarPulse(active = scanning, modifier = Modifier.size(40.dp))
             }
             BlePermissionGate {
@@ -121,13 +122,13 @@ fun GarageScreen(onBack: () -> Unit, onDrive: () -> Unit, onOpenCar: (String) ->
                 val list = cars.values.sortedWith(compareByDescending<CarState> { it.isReady }.thenBy { it.displayName })
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        GhostButton("Alle verbinden", icon = Icons.Outlined.Link, modifier = Modifier.weight(1f)) { Fleet.connectAll() }
-                        GhostButton("Alle trennen", icon = Icons.Outlined.LinkOff, color = Neon.Magenta, modifier = Modifier.weight(1f)) { Fleet.disconnectAll() }
+                        GhostButton(tr("Alle verbinden", "Connect all"), icon = Icons.Outlined.Link, modifier = Modifier.weight(1f)) { Fleet.connectAll() }
+                        GhostButton(tr("Alle trennen", "Disconnect all"), icon = Icons.Outlined.LinkOff, color = Neon.Magenta, modifier = Modifier.weight(1f)) { Fleet.disconnectAll() }
                     }
                     Spacer(Modifier.height(8.dp))
                     val hasDemo = list.any { de.schwen.openoverdrive.fleet.Sim.isSim(it.address) }
                     GhostButton(
-                        if (hasDemo) "Demo-Autos entfernen" else "Demo-Modus: 3 virtuelle Autos",
+                        if (hasDemo) tr("Demo-Autos entfernen", "Remove demo cars") else tr("Demo-Modus: 3 virtuelle Autos", "Demo mode: 3 virtual cars"),
                         icon = Icons.Outlined.SportsEsports,
                         color = Neon.Violet,
                         modifier = Modifier.fillMaxWidth()
@@ -143,7 +144,7 @@ fun GarageScreen(onBack: () -> Unit, onDrive: () -> Unit, onOpenCar: (String) ->
                     }
                     val readyCount = list.count { it.isReady }
                     NeonButton(
-                        if (readyCount == 0) "Zuerst ein Auto verbinden" else "Losfahren ($readyCount)",
+                        if (readyCount == 0) tr("Zuerst ein Auto verbinden", "Connect a car first") else tr("Losfahren ($readyCount)", "Let's go ($readyCount)"),
                         enabled = readyCount > 0,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
                         onClick = onDrive
@@ -159,9 +160,9 @@ private fun EmptyGarage(modifier: Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         RadarPulse(true, Modifier.size(140.dp))
         Spacer(Modifier.height(16.dp))
-        Text("Noch keine Autos gefunden", style = MaterialTheme.typography.titleLarge, color = Neon.Text)
+        Text(tr("Noch keine Autos gefunden", "No cars found yet"), style = MaterialTheme.typography.titleLarge, color = Neon.Text)
         Spacer(Modifier.height(6.dp))
-        Text("Stell ein geladenes Auto auf die Strecke.\nAutos auf dem Ladegerät schlafen oft.", color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+        Text(tr("Stell ein geladenes Auto auf die Strecke.\nAutos auf dem Ladegerät schlafen oft.", "Put a charged car on the track.\nCars on the charger often sleep."), color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -186,7 +187,7 @@ private fun CarCard(car: CarState, onOpen: () -> Unit) {
                         LevelBadge(profile?.level ?: 1, (profile?.pointsFree ?: 0) > 0)
                     }
                 }
-                Text(if (de.schwen.openoverdrive.fleet.Sim.isSim(car.address)) "Demo · virtuell" else model?.series ?: "Unbekannt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted, maxLines = 1)
+                Text(if (de.schwen.openoverdrive.fleet.Sim.isSim(car.address)) tr("Demo · virtuell", "Demo · virtual") else model?.series ?: tr("Unbekannt", "Unknown"), style = MaterialTheme.typography.labelSmall, color = Neon.Muted, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SignalBars(car.rssi)
@@ -195,11 +196,11 @@ private fun CarCard(car: CarState, onOpen: () -> Unit) {
                 }
                 Spacer(Modifier.height(6.dp))
                 when (car.link) {
-                    LinkStatus.READY -> StatusChip("Verbunden", Neon.Green)
-                    LinkStatus.CONNECTING -> StatusChip("Verbinde …", Neon.Amber)
-                    LinkStatus.RECONNECTING -> StatusChip("Verbindung weg, neuer Versuch", Neon.Amber)
-                    LinkStatus.FAILED -> StatusChip("Fehlgeschlagen", Neon.Red)
-                    LinkStatus.IDLE -> StatusChip("Bereit zum Verbinden", Neon.Muted)
+                    LinkStatus.READY -> StatusChip(tr("Verbunden", "Connected"), Neon.Green)
+                    LinkStatus.CONNECTING -> StatusChip(tr("Verbinde …", "Connecting …"), Neon.Amber)
+                    LinkStatus.RECONNECTING -> StatusChip(tr("Verbindung weg, neuer Versuch", "Connection lost, retrying"), Neon.Amber)
+                    LinkStatus.FAILED -> StatusChip(tr("Fehlgeschlagen", "Failed"), Neon.Red)
+                    LinkStatus.IDLE -> StatusChip(tr("Bereit zum Verbinden", "Ready to connect"), Neon.Muted)
                 }
             }
             Spacer(Modifier.width(8.dp))
@@ -207,9 +208,9 @@ private fun CarCard(car: CarState, onOpen: () -> Unit) {
                 LinkStatus.CONNECTING, LinkStatus.RECONNECTING ->
                     CircularProgressIndicator(color = Neon.Amber, strokeWidth = 3.dp, modifier = Modifier.size(32.dp))
                 LinkStatus.READY ->
-                    RoundAction(Icons.Outlined.LinkOff, "Trennen", Neon.Magenta) { Fleet.disconnect(car.address) }
+                    RoundAction(Icons.Outlined.LinkOff, tr("Trennen", "Disconnect"), Neon.Magenta) { Fleet.disconnect(car.address) }
                 else ->
-                    RoundAction(Icons.Outlined.Link, "Verbinden", Neon.Cyan) { Fleet.connect(car.address) }
+                    RoundAction(Icons.Outlined.Link, tr("Verbinden", "Connect"), Neon.Cyan) { Fleet.connect(car.address) }
             }
         }
     }

@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,14 @@ import de.schwen.openoverdrive.ui.components.GhostButton
 import de.schwen.openoverdrive.ui.components.NeonCard
 import de.schwen.openoverdrive.ui.components.SectionTitle
 import de.schwen.openoverdrive.ui.theme.Neon
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import de.schwen.openoverdrive.Lang
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, versionName: String) {
@@ -40,13 +49,40 @@ fun SettingsScreen(onBack: () -> Unit, versionName: String) {
     val records by Records.records.collectAsState()
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
-            ScreenHeader("Einstellungen", "Version $versionName", onBack)
+            ScreenHeader(tr("Einstellungen", "Settings"), "Version $versionName", onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionTitle("Fahren")
+                SectionTitle(tr("Sprache", "Language"))
                 NeonCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Höchstgeschwindigkeit: ${s.maxSpeed / 10} cm/s", color = Neon.Text, style = MaterialTheme.typography.titleMedium)
-                        Text("Wie schnell Vollgas ist. Für Kinder oder enge Strecken niedriger stellen.", color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(
+                                Lang.Mode.AUTO to tr("Automatisch", "Automatic"),
+                                Lang.Mode.DE to "Deutsch",
+                                Lang.Mode.EN to "English",
+                            ).forEach { (mode, label) ->
+                                val sel = s.language == mode
+                                Box(
+                                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                        .background(if (sel) Neon.Cyan.copy(alpha = 0.18f) else Color.Transparent)
+                                        .border(1.dp, if (sel) Neon.Cyan else Neon.Stroke, RoundedCornerShape(12.dp))
+                                        .clickable { Settings.update { it.copy(language = mode) } }
+                                        .padding(vertical = 12.dp),
+                                    contentAlignment = Alignment.Center
+                                ) { Text(label, color = if (sel) Neon.Cyan else Neon.Text, style = MaterialTheme.typography.labelLarge) }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            tr("Automatisch: Deutsch in Deutschland, Österreich und der Schweiz, sonst Englisch.", "Automatic: German in Germany, Austria and Switzerland, English everywhere else."),
+                            color = Neon.Muted, style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+                SectionTitle(tr("Fahren", "Drive"))
+                NeonCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(tr("Höchstgeschwindigkeit: ${s.maxSpeed / 10} cm/s", "Top speed: ${s.maxSpeed / 10} cm/s"), color = Neon.Text, style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Wie schnell Vollgas ist. Für Kinder oder enge Strecken niedriger stellen.", "How fast full throttle is. Set it lower for kids or tight tracks."), color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
                         Slider(
                             value = s.maxSpeed.toFloat(),
                             onValueChange = { v -> Settings.update { it.copy(maxSpeed = (v / 50).toInt() * 50) } },
@@ -55,31 +91,31 @@ fun SettingsScreen(onBack: () -> Unit, versionName: String) {
                         )
                     }
                 }
-                ToggleCard("Gas federt zurück", "Loslassen = Bremsen. Sicherer, wenn mehrere fahren.", s.springThrottle) { v -> Settings.update { it.copy(springThrottle = v) } }
-                ToggleCard("Neigungssteuerung", "Handy nach links oder rechts kippen wechselt die Spur.", s.tiltSteering) { v -> Settings.update { it.copy(tiltSteering = v) } }
-                ToggleCard("Soundeffekte", "Startpiepen, Rundengong, Waffen- und Treffergeräusche.", s.sound) { v -> Settings.update { it.copy(sound = v) } }
-                ToggleCard("Vibration", "Spürbares Feedback bei Spurwechsel und Treffern.", s.haptics) { v -> Settings.update { it.copy(haptics = v) } }
-                ToggleCard("Erste-Schritte-Anleitung", "Kurze Anleitung oben auf der Startseite anzeigen.", s.showGuide) { v -> Settings.update { it.copy(showGuide = v) } }
-                SectionTitle("Daten")
+                ToggleCard(tr("Gas federt zurück", "Spring-back throttle"), tr("Loslassen = Bremsen. Sicherer, wenn mehrere fahren.", "Let go = brake. Safer when several people drive."), s.springThrottle) { v -> Settings.update { it.copy(springThrottle = v) } }
+                ToggleCard(tr("Neigungssteuerung", "Tilt steering"), tr("Handy nach links oder rechts kippen wechselt die Spur.", "Tilt the phone left or right to change lanes."), s.tiltSteering) { v -> Settings.update { it.copy(tiltSteering = v) } }
+                ToggleCard(tr("Soundeffekte", "Sound effects"), tr("Startpiepen, Rundengong, Waffen- und Treffergeräusche.", "Start beeps, lap gong, weapon and hit sounds."), s.sound) { v -> Settings.update { it.copy(sound = v) } }
+                ToggleCard(tr("Vibration", "Vibration"), tr("Spürbares Feedback bei Spurwechsel und Treffern.", "Haptic feedback on lane changes and hits."), s.haptics) { v -> Settings.update { it.copy(haptics = v) } }
+                ToggleCard(tr("Erste-Schritte-Anleitung", "First steps guide"), tr("Kurze Anleitung oben auf der Startseite anzeigen.", "Show a short guide at the top of the home screen."), s.showGuide) { v -> Settings.update { it.copy(showGuide = v) } }
+                SectionTitle(tr("Daten", "Data"))
                 NeonCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         val careerStars by Career.stars.collectAsState()
-                        Text("${records.size} Rundenrekorde gespeichert", color = Neon.Text, style = MaterialTheme.typography.titleMedium)
-                        Text("Karriere: ${careerStars.values.sum()} von ${Career.maxStars} Sternen", color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+                        Text(tr("${records.size} Rundenrekorde gespeichert", "${records.size} lap records saved"), color = Neon.Text, style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Karriere: ${careerStars.values.sum()} von ${Career.maxStars} Sternen", "Career: ${careerStars.values.sum()} of ${Career.maxStars} stars"), color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            GhostButton("Strecke löschen", color = Neon.Magenta) { TrackStore.clear() }
-                            GhostButton("Rekorde löschen", color = Neon.Magenta) { Records.clear() }
+                            GhostButton(tr("Strecke löschen", "Delete track"), color = Neon.Magenta) { TrackStore.clear() }
+                            GhostButton(tr("Rekorde löschen", "Delete records"), color = Neon.Magenta) { Records.clear() }
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            GhostButton("Karriere zurücksetzen", color = Neon.Magenta) { Career.resetProgress() }
+                            GhostButton(tr("Karriere zurücksetzen", "Reset career"), color = Neon.Magenta) { Career.resetProgress() }
                         }
                     }
                 }
-                SectionTitle("Über")
+                SectionTitle(tr("Über", "About"))
                 Text(
-                    "OpenDrive ist ein inoffizielles Fan-Projekt auf Basis von OpenOverdrive. Nicht verbunden mit Anki oder Digital Dream Labs. Alle Grafiken sind selbst gezeichnet.",
+                    tr("OpenDrive ist ein inoffizielles Fan-Projekt auf Basis von OpenOverdrive. Nicht verbunden mit Anki oder Digital Dream Labs. Alle Grafiken sind selbst gezeichnet.", "OpenDrive is an unofficial fan project based on OpenOverdrive. Not affiliated with Anki or Digital Dream Labs. All graphics are our own."),
                     color = Neon.Muted, style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(24.dp))

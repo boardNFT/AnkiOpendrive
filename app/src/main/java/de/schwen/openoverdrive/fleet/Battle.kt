@@ -1,5 +1,7 @@
 package de.schwen.openoverdrive.fleet
 
+import de.schwen.openoverdrive.trKey
+import de.schwen.openoverdrive.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,12 +20,15 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 /** Our own weapon set (not the original game's). Energy regenerates over time. */
-enum class Weapon(val label: String, val cost: Int, val cooldownMs: Long, val description: String) {
+enum class Weapon(private val labelDe: String, val cost: Int, val cooldownMs: Long, private val descriptionDe: String) {
     PULSE("Pulse", 14, 900, "Schuss nach vorn, 10–16 Schaden"),
     RAIL("Railgun", 40, 4000, "Langsam laden, 30 Schaden, große Reichweite"),
     EMP("EMP", 35, 6000, "Bremst alle Gegner in der Nähe"),
     SHIELD("Schild", 25, 7000, "3 Sekunden unverwundbar"),
-    TURBO("Turbo", 20, 5000, "2 Sekunden +35 % Tempo"),
+    TURBO("Turbo", 20, 5000, "2 Sekunden +35 % Tempo");
+
+    val label: String get() = trKey(labelDe)
+    val description: String get() = trKey(descriptionDe)
 }
 
 data class Fighter(
@@ -93,7 +98,7 @@ object Battle {
             Sfx.play("go")
             val start = System.currentTimeMillis()
             _state.update { it.copy(phase = Phase.RUNNING, countdown = 0, startMs = start, nowMs = start) }
-            log("Kampf beginnt!", BattleEvent.Kind.INFO)
+            log(tr("Kampf beginnt!", "Fight!"), BattleEvent.Kind.INFO)
             s.fighters.forEach { f ->
                 Fleet.setLights(f.address, colorOf(f.address), true)
                 f.bot?.let { lvl ->
@@ -140,19 +145,19 @@ object Battle {
             Weapon.SHIELD -> {
                 updateFighter(address) { it.copy(shieldUntil = now + 3000) }
                 Fleet.flash(address, 0xFF22D3EE)
-                log("$name aktiviert das Schild", BattleEvent.Kind.POWER)
+                log(tr("$name aktiviert das Schild", "$name raises the shield"), BattleEvent.Kind.POWER)
             }
             Weapon.TURBO -> {
                 Fleet.applySpeedEffect(address, 1.35f, 2000)
                 Fleet.flash(address, 0xFFFBBF24)
-                log("$name zündet den Turbo", BattleEvent.Kind.POWER)
+                log(tr("$name zündet den Turbo", "$name fires the turbo"), BattleEvent.Kind.POWER)
             }
             Weapon.EMP -> {
                 val victims = opponentsNear(address, 3)
-                if (victims.isEmpty()) log("$name: EMP ins Leere", BattleEvent.Kind.MISS)
+                if (victims.isEmpty()) log(tr("$name: EMP ins Leere", "$name: EMP hits nothing"), BattleEvent.Kind.MISS)
                 victims.forEach { v ->
                     if (shielded(v, now)) {
-                        log("${nameOf(v)} blockt den EMP", BattleEvent.Kind.MISS)
+                        log(tr("${nameOf(v)} blockt den EMP", "${nameOf(v)} blocks the EMP"), BattleEvent.Kind.MISS)
                     } else {
                         Fleet.applySpeedEffect(v, 0.4f, 2500)
                         Fleet.flash(v, 0xFFA78BFA)
@@ -164,14 +169,14 @@ object Battle {
                 val range = if (weapon == Weapon.RAIL) 6 else 3
                 val target = targetAhead(address, range)
                 if (target == null) {
-                    log("$name schießt daneben", BattleEvent.Kind.MISS)
+                    log(tr("$name schießt daneben", "$name misses"), BattleEvent.Kind.MISS)
                 } else {
                     val sameLane = Fleet.cars.value[address]?.laneIndex == Fleet.cars.value[target]?.laneIndex
                     val chance = if (weapon == Weapon.RAIL) 0.8 else if (sameLane) 0.9 else 0.6
                     if (rnd.nextDouble() > chance) {
-                        log("$name verfehlt ${nameOf(target)}", BattleEvent.Kind.MISS)
+                        log(tr("$name verfehlt ${nameOf(target)}", "$name misses ${nameOf(target)}"), BattleEvent.Kind.MISS)
                     } else if (shielded(target, now)) {
-                        log("${nameOf(target)} blockt mit dem Schild", BattleEvent.Kind.MISS)
+                        log(tr("${nameOf(target)} blockt mit dem Schild", "${nameOf(target)} blocks with the shield"), BattleEvent.Kind.MISS)
                         Fleet.flash(target, 0xFF22D3EE)
                     } else {
                         val dmg = if (weapon == Weapon.RAIL) 30 else rnd.nextInt(10, 17)
@@ -201,7 +206,7 @@ object Battle {
             updateFighter(to) { it.copy(hp = 0, downs = it.downs + 1, disabledUntil = now + 4000) }
             updateFighter(from) { it.copy(kos = it.kos + 1) }
             CarProfiles.onKo(from)
-            log("${nameOf(from)} schaltet ${nameOf(to)} aus! ($source)", BattleEvent.Kind.KO)
+            log(tr("${nameOf(from)} schaltet ${nameOf(to)} aus! ($source)", "${nameOf(from)} knocks out ${nameOf(to)}! ($source)"), BattleEvent.Kind.KO)
             Sfx.play("ko")
             Fleet.applySpeedEffect(to, 0f, 3500)
             Fleet.flash(to, 0xFFFF0000)
@@ -209,12 +214,12 @@ object Battle {
                 delay(4000)
                 updateFighter(to) { it.copy(hp = 70) }
                 Fleet.setLights(to, colorOf(to), true)
-                log("${nameOf(to)} ist wieder im Spiel", BattleEvent.Kind.INFO)
+                log(tr("${nameOf(to)} ist wieder im Spiel", "${nameOf(to)} is back in the game"), BattleEvent.Kind.INFO)
             }
         } else {
             updateFighter(to) { it.copy(hp = hp) }
             Sfx.play("hit")
-            log("${nameOf(from)} trifft ${nameOf(to)} −$amount ($source)", BattleEvent.Kind.HIT)
+            log(tr("${nameOf(from)} trifft ${nameOf(to)} −$amount ($source)", "${nameOf(from)} hits ${nameOf(to)} −$amount ($source)"), BattleEvent.Kind.HIT)
         }
     }
 
@@ -275,7 +280,7 @@ object Battle {
         _state.value.fighters.forEach { Fleet.brake(it.address) }
         Fleet.clearEffects()
         val winner = _state.value.fighters.maxByOrNull { it.kos * 1000 - it.downs * 10 + it.hp }
-        winner?.let { Fleet.flash(it.address, 0xFFFBBF24); log("${nameOf(it.address)} gewinnt!", BattleEvent.Kind.KO) }
+        winner?.let { Fleet.flash(it.address, 0xFFFBBF24); log(tr("${nameOf(it.address)} gewinnt!", "${nameOf(it.address)} wins!"), BattleEvent.Kind.KO) }
         CarProfiles.onBattleEnd(_state.value.fighters.map { it.address })
         _state.update { it.copy(phase = Phase.FINISHED) }
     }

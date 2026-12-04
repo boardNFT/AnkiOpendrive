@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
@@ -82,7 +83,7 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                 },
                 style = MaterialTheme.typography.displayLarge, color = Neon.Text
             )
-            Text("Deine Overdrive-Autos, neu belebt.", color = Neon.Muted, style = MaterialTheme.typography.bodyLarge)
+            Text(tr("Deine Overdrive-Autos, neu belebt.", "Your Overdrive cars, brought back to life."), color = Neon.Muted, style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(20.dp))
 
             // Fleet summary
@@ -101,15 +102,15 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            if (ready.isEmpty()) "Keine Autos verbunden" else "${ready.size} ${if (ready.size == 1) "Auto" else "Autos"} startklar",
+                            if (ready.isEmpty()) tr("Keine Autos verbunden", "No cars connected") else tr("${ready.size} ${if (ready.size == 1) "Auto" else "Autos"} startklar", "${ready.size} ${if (ready.size == 1) "car" else "cars"} ready"),
                             style = MaterialTheme.typography.titleMedium, color = Neon.Text
                         )
                         Text(
-                            if (ready.isEmpty()) "Tippe hier: Autos suchen oder Demo-Modus" else ready.joinToString(" · ") { it.displayName },
+                            if (ready.isEmpty()) tr("Tippe hier: Autos suchen oder Demo-Modus", "Tap here: find cars or demo mode") else ready.joinToString(" · ") { it.displayName },
                             style = MaterialTheme.typography.bodyMedium, color = Neon.Muted
                         )
                     }
-                    StatusChip(if (ready.isEmpty()) "Garage" else "Bereit", if (ready.isEmpty()) Neon.Magenta else Neon.Green)
+                    StatusChip(if (ready.isEmpty()) "Garage" else tr("Bereit", "Ready"), if (ready.isEmpty()) Neon.Magenta else Neon.Green)
                 }
             }
             val settings by Settings.state.collectAsState()
@@ -118,19 +119,19 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                 GuideCard(onNavigate) { Settings.update { it.copy(showGuide = false) } }
             }
             Spacer(Modifier.height(24.dp))
-            SectionTitle("Spielen")
+            SectionTitle(tr("Spielen", "Play"))
             Spacer(Modifier.height(10.dp))
 
             val tiles = listOf(
-                HomeTile("Garage", "Autos verbinden", Icons.Outlined.DirectionsCar, Neon.Cyan, "garage"),
-                HomeTile("Fahren", "Freies Fahren, alle Autos", Icons.Outlined.SportsEsports, Neon.Violet, "drive"),
-                HomeTile("Karriere", "Ligen und Rivalen", Icons.Outlined.Flag, Neon.Amber, "career"),
-                HomeTile("Rennen", "Runden, Zeiten, Podium", Icons.Outlined.EmojiEvents, Neon.Amber, "race"),
-                HomeTile("Battle", "Virtuelle Waffen", Icons.Outlined.Bolt, Neon.Magenta, "battle"),
-                HomeTile("Zeitfahren", "Jag deine Bestzeit", Icons.Outlined.Timer, Neon.Lime, "trial"),
-                HomeTile("Strecke", "Scannen & Live-Karte", Icons.Outlined.Map, Neon.Green, "track"),
-                HomeTile("Einstellungen", "Tempo, Neigung, Gas", Icons.Outlined.Settings, Neon.Cyan, "settings"),
-                HomeTile("Werkstatt", "Auto & Akku prüfen", Icons.Outlined.Build, Neon.Lime, "workshop"),
+                HomeTile("Garage", tr("Autos verbinden", "Connect cars"), Icons.Outlined.DirectionsCar, Neon.Cyan, "garage"),
+                HomeTile(tr("Fahren", "Drive"), tr("Freies Fahren, alle Autos", "Free drive, all cars"), Icons.Outlined.SportsEsports, Neon.Violet, "drive"),
+                HomeTile(tr("Karriere", "Career"), tr("Ligen und Rivalen", "Leagues and rivals"), Icons.Outlined.Flag, Neon.Amber, "career"),
+                HomeTile(tr("Rennen", "Race"), tr("Runden, Zeiten, Podium", "Laps, times, podium"), Icons.Outlined.EmojiEvents, Neon.Amber, "race"),
+                HomeTile("Battle", tr("Virtuelle Waffen", "Virtual weapons"), Icons.Outlined.Bolt, Neon.Magenta, "battle"),
+                HomeTile(tr("Zeitfahren", "Time trial"), tr("Jag deine Bestzeit", "Chase your best lap"), Icons.Outlined.Timer, Neon.Lime, "trial"),
+                HomeTile(tr("Strecke", "Track"), tr("Scannen & Live-Karte", "Scan & live map"), Icons.Outlined.Map, Neon.Green, "track"),
+                HomeTile(tr("Einstellungen", "Settings"), tr("Tempo, Neigung, Sprache", "Speed, tilt, language"), Icons.Outlined.Settings, Neon.Cyan, "settings"),
+                HomeTile(tr("Werkstatt", "Workshop"), tr("Auto & Akku prüfen", "Check car & battery"), Icons.Outlined.Build, Neon.Lime, "workshop"),
             )
             tiles.chunked(2).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -142,7 +143,7 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
                 Spacer(Modifier.height(12.dp))
             }
             Spacer(Modifier.height(16.dp))
-            Text("Version $versionName · inoffizielles Fan-Projekt", style = MaterialTheme.typography.labelSmall, color = Neon.Muted, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text(tr("Version $versionName · inoffizielles Fan-Projekt", "Version $versionName · unofficial fan project"), style = MaterialTheme.typography.labelSmall, color = Neon.Muted, modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
 }
@@ -150,14 +151,14 @@ fun HomeScreen(versionName: String, onNavigate: (String) -> Unit) {
 @Composable
 private fun GuideCard(onNavigate: (String) -> Unit, onDismiss: () -> Unit) {
     val steps = listOf(
-        Triple("1", "Autos aufwecken", "Autos vom Ladegerät nehmen und auf die Strecke stellen."),
-        Triple("2", "Garage", "„Alle verbinden“ tippen. Ohne Autos: Demo-Modus einschalten."),
-        Triple("3", "Strecke scannen", "Einmal eine Runde scannen lassen, dann gibt es Live-Karte und Rundenzeiten."),
-        Triple("4", "Losfahren", "Freies Fahren, Rennen, Battle, Zeitfahren oder die Karriere."),
+        Triple("1", tr("Autos aufwecken", "Wake up the cars"), tr("Autos vom Ladegerät nehmen und auf die Strecke stellen.", "Take the cars off the charger and put them on the track.")),
+        Triple("2", "Garage", tr("„Alle verbinden“ tippen. Ohne Autos: Demo-Modus einschalten.", "Tap “Connect all”. No cars? Turn on demo mode.")),
+        Triple("3", tr("Strecke scannen", "Scan the track"), tr("Einmal eine Runde scannen lassen, dann gibt es Live-Karte und Rundenzeiten.", "Let a car scan one lap, then you get a live map and lap times.")),
+        Triple("4", tr("Losfahren", "Drive"), tr("Freies Fahren, Rennen, Battle, Zeitfahren oder die Karriere.", "Free drive, race, battle, time trial or the career.")),
     )
     NeonCard(Modifier.fillMaxWidth(), glow = Neon.Violet) {
         Column(Modifier.padding(16.dp)) {
-            Text("ERSTE SCHRITTE", style = MaterialTheme.typography.labelLarge, color = Neon.Violet)
+            Text(tr("ERSTE SCHRITTE", "FIRST STEPS"), style = MaterialTheme.typography.labelLarge, color = Neon.Violet)
             Spacer(Modifier.height(8.dp))
             steps.forEach { (n, title, text) ->
                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
@@ -174,8 +175,8 @@ private fun GuideCard(onNavigate: (String) -> Unit, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GhostButton("Zur Garage", modifier = Modifier.weight(1f)) { onNavigate("garage") }
-                GhostButton("Verstanden", color = Neon.Muted, modifier = Modifier.weight(1f), onClick = onDismiss)
+                GhostButton(tr("Zur Garage", "To the garage"), modifier = Modifier.weight(1f)) { onNavigate("garage") }
+                GhostButton(tr("Verstanden", "Got it"), color = Neon.Muted, modifier = Modifier.weight(1f), onClick = onDismiss)
             }
         }
     }

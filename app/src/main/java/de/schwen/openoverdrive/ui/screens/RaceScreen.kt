@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -86,11 +87,11 @@ fun RaceScreen(onBack: () -> Unit, onGarage: () -> Unit) {
     val cars by Fleet.cars.collectAsState()
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
-            ScreenHeader("Rennen", when (race.phase) {
-                Race.Phase.SETUP -> "Startaufstellung"
-                Race.Phase.COUNTDOWN -> "Gleich geht's los"
-                Race.Phase.RUNNING -> "${race.laps} Runden"
-                Race.Phase.FINISHED -> "Zieleinlauf"
+            ScreenHeader(tr("Rennen", "Race"), when (race.phase) {
+                Race.Phase.SETUP -> tr("Startaufstellung", "Starting grid")
+                Race.Phase.COUNTDOWN -> tr("Gleich geht's los", "Get ready")
+                Race.Phase.RUNNING -> tr("${race.laps} Runden", "${race.laps} laps")
+                Race.Phase.FINISHED -> tr("Zieleinlauf", "Finish")
             }, onBack = { Race.abort(); onBack() })
             when (race.phase) {
                 Race.Phase.SETUP -> RaceSetup(cars, onGarage)
@@ -111,13 +112,13 @@ private fun RaceSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
 
     if (ready.isEmpty()) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-            de.schwen.openoverdrive.ui.components.NoCarsHint("Für ein Rennen brauchst du mindestens ein verbundenes Auto.", onGarage)
+            de.schwen.openoverdrive.ui.components.NoCarsHint(tr("Für ein Rennen brauchst du mindestens ein verbundenes Auto.", "A race needs at least one connected car."), onGarage)
         }
         return
     }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            SectionTitle("Fahrer")
+            SectionTitle(tr("Fahrer", "Drivers"))
             Spacer(Modifier.height(8.dp))
             ready.forEach { c ->
                 NeonCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), glow = carColor(c)) {
@@ -131,7 +132,7 @@ private fun RaceSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
                         }
                         Spacer(Modifier.height(8.dp))
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            val options = listOf(ROLE_OFF to "Aus", ROLE_ME to "Ich") + BotLevel.values().map { it.name to "KI ${it.label}" }
+                            val options = listOf(ROLE_OFF to tr("Aus", "Off"), ROLE_ME to tr("Ich", "Me")) + BotLevel.values().map { it.name to tr("KI ${it.label}", "AI ${it.label}") }
                             options.forEach { (key, label) ->
                                 val sel = roles[c.address] == key
                                 val col = when (key) { ROLE_OFF -> Neon.Muted; ROLE_ME -> Neon.Cyan; else -> Neon.Magenta }
@@ -152,7 +153,7 @@ private fun RaceSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            SectionTitle("Runden")
+            SectionTitle(tr("Runden", "Laps"))
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1, 3, 5, 10, 20).forEach { n ->
@@ -170,7 +171,7 @@ private fun RaceSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Stell alle Autos kurz hinter die Startlinie. Gezählt wird jede Überfahrt der Ziellinie. Die KI-Fahrer passen ihr Tempo an, damit es spannend bleibt.",
+                tr("Stell alle Autos kurz hinter die Startlinie. Gezählt wird jede Überfahrt der Ziellinie. Die KI-Fahrer passen ihr Tempo an, damit es spannend bleibt.", "Put all cars just behind the start line. Every crossing of the finish line counts. The AI drivers adjust their speed to keep it exciting."),
                 color = Neon.Muted, style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -182,7 +183,7 @@ private fun RaceSetup(cars: Map<String, CarState>, onGarage: () -> Unit) {
             }
         }
         NeonButton(
-            if (racers.isEmpty()) "Mindestens ein Fahrer" else "Start! (${racers.size} Fahrer)",
+            if (racers.isEmpty()) tr("Mindestens ein Fahrer", "At least one driver") else tr("Start! (${racers.size} Fahrer)", "Start! (${racers.size} drivers)"),
             icon = Icons.Outlined.Flag,
             enabled = racers.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -207,7 +208,7 @@ internal fun RaceLive(race: Race.State, cars: Map<String, CarState>) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 Text(formatMs(elapsed ?: 0L), style = MaterialTheme.typography.displayMedium, color = Neon.Text)
                 Spacer(Modifier.weight(1f))
-                me?.let { Text("Runde ${(Race.lapsOf(it) + 1).coerceAtMost(race.laps)}/${race.laps}", style = MaterialTheme.typography.titleLarge, color = Neon.Amber) }
+                me?.let { Text(tr("Runde ${(Race.lapsOf(it) + 1).coerceAtMost(race.laps)}/${race.laps}", "Lap ${(Race.lapsOf(it) + 1).coerceAtMost(race.laps)}/${race.laps}"), style = MaterialTheme.typography.titleLarge, color = Neon.Amber) }
             }
             Spacer(Modifier.height(8.dp))
             // Standings
@@ -226,13 +227,13 @@ internal fun RaceLive(race: Race.State, cars: Map<String, CarState>) {
                             Spacer(Modifier.width(8.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    (c?.displayName ?: r.address) + if (r.bot != null) "  · KI ${r.bot.label}" else "  · Du",
+                                    (c?.displayName ?: r.address) + if (r.bot != null) tr("  · KI ${r.bot.label}", "  · AI ${r.bot.label}") else tr("  · Du", "  · You"),
                                     color = Neon.Text, style = MaterialTheme.typography.titleMedium
                                 )
-                                Text("Letzte ${formatMs(p?.lastLapMs)} · Beste ${formatMs(p?.bestLapMs)}", color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
+                                Text(tr("Letzte ${formatMs(p?.lastLapMs)} · Beste ${formatMs(p?.bestLapMs)}", "Last ${formatMs(p?.lastLapMs)} · Best ${formatMs(p?.bestLapMs)}"), color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
                             }
                             Text(
-                                if (r.finishedAtMs != null) "ZIEL" else "${Race.lapsOf(r.address)}/${race.laps}",
+                                if (r.finishedAtMs != null) tr("ZIEL", "FINISH") else "${Race.lapsOf(r.address)}/${race.laps}",
                                 color = if (r.finishedAtMs != null) Neon.Green else Neon.Text, style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -254,16 +255,16 @@ internal fun RaceLive(race: Race.State, cars: Map<String, CarState>) {
                     } ?: Spacer(Modifier.weight(1f))
                     if (me != null) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            BigPad(Icons.AutoMirrored.Outlined.ArrowBack, "Links", Neon.Cyan, Modifier.weight(1f)) {
+                            BigPad(Icons.AutoMirrored.Outlined.ArrowBack, tr("Links", "Left"), Neon.Cyan, Modifier.weight(1f)) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); Fleet.shiftLane(me, -1)
                             }
-                            BigPad(Icons.AutoMirrored.Outlined.ArrowForward, "Rechts", Neon.Cyan, Modifier.weight(1f)) {
+                            BigPad(Icons.AutoMirrored.Outlined.ArrowForward, tr("Rechts", "Right"), Neon.Cyan, Modifier.weight(1f)) {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); Fleet.shiftLane(me, +1)
                             }
                         }
                     }
                     Spacer(Modifier.height(10.dp))
-                    NeonButton("Abbrechen", icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) { Race.abort() }
+                    NeonButton(tr("Abbrechen", "Cancel"), icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) { Race.abort() }
                 }
                 if (me != null) {
                     Spacer(Modifier.width(12.dp))
@@ -342,7 +343,7 @@ private fun Podium(race: Race.State, cars: Map<String, CarState>) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            SectionTitle("Ergebnis")
+            SectionTitle(tr("Ergebnis", "Result"))
             Spacer(Modifier.height(8.dp))
             ranked.forEach { r ->
                 val c = cars[r.address]
@@ -350,16 +351,16 @@ private fun Podium(race: Race.State, cars: Map<String, CarState>) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${r.place ?: "-"}", style = MaterialTheme.typography.titleLarge, color = placeColor(r.place ?: 9), modifier = Modifier.width(32.dp))
                     Column(Modifier.weight(1f)) {
-                        Text((c?.displayName ?: "?") + if (r.bot != null) " · KI ${r.bot.label}" else " · Du", color = Neon.Text, style = MaterialTheme.typography.titleMedium)
-                        Text("Beste Runde ${formatMs(p?.bestLapMs)} · ${p?.lapTimes?.size ?: 0} Runden", color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
+                        Text((c?.displayName ?: "?") + if (r.bot != null) tr(" · KI ${r.bot.label}", " · AI ${r.bot.label}") else tr(" · Du", " · You"), color = Neon.Text, style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Beste Runde ${formatMs(p?.bestLapMs)} · ${p?.lapTimes?.size ?: 0} Runden", "Best lap ${formatMs(p?.bestLapMs)} · ${p?.lapTimes?.size ?: 0} laps"), color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
                     }
                     Text(formatMs(r.finishedAtMs?.let { f -> race.goMs?.let { f - it } }), color = Neon.Text, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NeonButton("Revanche", icon = Icons.Outlined.Replay, modifier = Modifier.weight(1f)) { Race.start() }
-            NeonButton("Neues Rennen", brush = Neon.coolGradient, modifier = Modifier.weight(1f)) { Race.reset() }
+            NeonButton(tr("Revanche", "Rematch"), icon = Icons.Outlined.Replay, modifier = Modifier.weight(1f)) { Race.start() }
+            NeonButton(tr("Neues Rennen", "New race"), brush = Neon.coolGradient, modifier = Modifier.weight(1f)) { Race.reset() }
         }
     }
 }
