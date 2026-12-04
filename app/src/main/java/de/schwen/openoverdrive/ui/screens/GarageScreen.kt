@@ -233,7 +233,7 @@ fun LevelBadge(level: Int, pointsFree: Boolean) {
 /** Compact round icon button with a tiny label, so it never squeezes the card content. */
 @Composable
 private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(76.dp)) {
         Box(
             Modifier
                 .size(44.dp)
