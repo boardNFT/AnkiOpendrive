@@ -12,6 +12,9 @@ import java.util.Locale
 object Lang {
     enum class Mode { AUTO, DE, EN }
 
+    // Must be declared before [english], which reads it while the object initializes.
+    private val GERMAN_COUNTRIES = setOf("DE", "AT", "CH")
+
     /** Read during composition, so screens redraw when the language changes. */
     var english by mutableStateOf(autoEnglish())
         private set
@@ -30,7 +33,6 @@ object Lang {
         return if (country.isNotEmpty()) country !in GERMAN_COUNTRIES else l.language != "de"
     }
 
-    private val GERMAN_COUNTRIES = setOf("DE", "AT", "CH")
 }
 
 /** Picks the German or English text for the current language. */

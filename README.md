@@ -1,36 +1,40 @@
 # AnkiOpendrive (OpenDrive)
 
-Eine moderne, inoffizielle Android-App für Anki-Overdrive-Autos und -Trucks. Sie baut auf dem Open-Source-Projekt OpenOverdrive auf und erweitert es um ein neues Neon-Design und eigene Spielmodi.
+A modern, unofficial Android app for Anki Overdrive cars and trucks. It builds on the open-source project OpenOverdrive and adds a new neon design and its own game modes.
 
-> Inoffizielles Fan-Projekt. Nicht verbunden mit Anki oder Digital Dream Labs. Alle Grafiken und Sounds sind selbst erzeugt; es werden keine Inhalte der Original-App verwendet.
+> Unofficial fan project. Not affiliated with Anki or Digital Dream Labs. No content from the original app is used.
 
 <p align="center">
-  <img src="docs/screenshots/1_home.png" width="23%" alt="Startseite" />
+  <img src="docs/screenshots/1_home.png" width="23%" alt="Home screen" />
   <img src="docs/screenshots/2_garage.png" width="23%" alt="Garage" />
-  <img src="docs/screenshots/3_car.png" width="23%" alt="Auto mit Level und Upgrades" />
-  <img src="docs/screenshots/4_workshop.png" width="23%" alt="Werkstatt mit Akku-Analyse" />
+  <img src="docs/screenshots/3_car.png" width="23%" alt="Car with level and upgrades" />
+  <img src="docs/screenshots/4_workshop.png" width="23%" alt="Workshop with battery analysis" />
 </p>
-<p align="center"><sub>Startseite · Garage · Auto mit Level und Upgrades · Werkstatt mit Akku-Analyse</sub></p>
+<p align="center"><sub>Home · Garage · Car with level and upgrades · Workshop with battery analysis</sub></p>
 
-## Funktionen
+## Features
 
-- **Garage:** Autos per Bluetooth finden, einzeln oder alle auf einmal verbinden, Akku und Signal sehen. Automatisches Neuverbinden bei Abbrüchen.
-- **Demo-Modus:** Drei virtuelle Autos auf einer virtuellen Strecke. Alle Modi lassen sich ohne echte Autos ausprobieren.
-- **Fahren:** Mehrere Autos gleichzeitig, Gas-Regler, Spurwechsel, Wenden, Notbremse, optional Neigungssteuerung.
-- **Strecke:** Strecke einmal scannen, danach Live-Karte mit allen Autos und Rundenzeiten.
-- **Rennen:** Gegen KI-Autos in vier Stufen (Rookie, Profi, Ass, Legende), Startampel über die Auto-Lichter, Podium.
-- **Battle:** Eigene virtuelle Waffen (Puls, Railgun, EMP, Schild, Turbo) mit Energie, Treffern und K.O.
-- **Zeitfahren:** Bestzeit pro Auto und Strecke.
-- **Karriere:** Drei Ligen mit eigenen Rivalen, neun Missionen, bis zu drei Sterne pro Mission.
-- **Auto-Profile:** Jedes Auto sammelt eigene Erfahrung, steigt bis Level 20 auf und bekommt Upgrades für Tempo, Beschleunigung, Energie und Panzerung. Dazu Statistik und Spitzname.
-- **Werkstatt:** Ein Auto auf dem Prüfstand: Räder, Lenkung, Licht, Akku-Spannung live, Belastungs-, Lade- und Laufzeit-Test mit gespeichertem Verlauf, Verbindungs-Diagnose.
-- **Einstellungen:** Höchstgeschwindigkeit, federndes Gas, Sound, Vibration.
+- **Garage:** Find cars over Bluetooth, connect them one by one or all at once, see battery and signal. Reconnects automatically when a connection drops.
+- **Demo mode:** Three virtual cars on a virtual track. Every mode can be tried without real cars.
+- **Drive:** Several cars at once, throttle slider, lane changes, U-turn, emergency brake, optional tilt steering.
+- **Track:** Scan the track once, then get a live map with all cars and lap times.
+- **Race:** Against AI cars in four levels (Rookie, Pro, Ace, Legend), start lights on the cars, podium.
+- **Battle:** Our own virtual weapons (Pulse, Railgun, EMP, Shield, Turbo) with energy, hits and knockouts.
+- **Time trial:** Best lap per car and track.
+- **Career:** Three leagues with their own rivals, nine missions, up to three stars per mission.
+- **Car profiles:** Every car earns its own XP, levels up to 20 and gets upgrades for speed, acceleration, energy and armor. Plus stats and a nickname.
+- **Workshop:** A test bench for one car: wheels, steering, lights, live battery voltage, load, charger and runtime tests with saved history, connection diagnosis.
+- **Settings:** Language, top speed, spring-back throttle, sound, vibration.
+
+## Languages
+
+The app speaks English and German. It picks German on phones set to Germany, Austria or Switzerland and English everywhere else. You can switch the language in the settings.
 
 ## Installation
 
-Jede Version erscheint unter [Releases](../../releases) als `AnkiOpendrive-X.Y.Z.apk`. Die APK aufs Handy laden und installieren (Installation aus unbekannten Quellen erlauben). Was neu ist, steht im [CHANGELOG](CHANGELOG.md).
+Every version is published under [Releases](../../releases) as `AnkiOpendrive-X.Y.Z.apk`. Download the APK to your phone and install it (allow installs from unknown sources). See the [CHANGELOG](CHANGELOG.md) for what's new.
 
-Gebaut wird automatisch über GitHub Actions; ein lokales Android-SDK ist nicht nötig.
+Builds run automatically on GitHub Actions, so no local Android SDK is needed.
 
 ---
 
