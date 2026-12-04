@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.fleet
 
+import de.schwen.openoverdrive.trKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -13,11 +14,13 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /** Driver personalities for computer-controlled cars. */
-enum class BotLevel(val label: String, val baseSpeed: Int, val curveFactor: Float, val laneChangeEveryMs: LongRange, val aggression: Float) {
+enum class BotLevel(private val labelDe: String, val baseSpeed: Int, val curveFactor: Float, val laneChangeEveryMs: LongRange, val aggression: Float) {
     ROOKIE("Rookie", 480, 0.85f, 6000L..11000L, 0.2f),
     PRO("Profi", 720, 0.88f, 4000L..8000L, 0.5f),
     ACE("Ass", 950, 0.92f, 2500L..6000L, 0.8f),
-    LEGEND("Legende", 1150, 0.95f, 1800L..4000L, 1.0f),
+    LEGEND("Legende", 1150, 0.95f, 1800L..4000L, 1.0f);
+
+    val label: String get() = trKey(labelDe)
 }
 
 data class Racer(

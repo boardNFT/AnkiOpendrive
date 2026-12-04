@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.fleet
 
+import de.schwen.openoverdrive.tr
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
@@ -70,7 +71,7 @@ data class CarState(
     val lastConnectMs: Long? = null,
 ) {
     val model: CarModel? get() = CarCatalog.byId(modelId)
-    val displayName: String get() = model?.name ?: advertisedName?.takeIf { it.isNotBlank() } ?: "Fahrzeug ${address.takeLast(5)}"
+    val displayName: String get() = model?.name ?: advertisedName?.takeIf { it.isNotBlank() } ?: tr("Fahrzeug ${address.takeLast(5)}", "Vehicle ${address.takeLast(5)}")
     val isReady: Boolean get() = link == LinkStatus.READY
     val isTruck: Boolean get() = model?.vehicleClass == VehicleClass.TRUCK
 
@@ -243,7 +244,7 @@ object Fleet {
             if (link.status.value != LinkStatus.RECONNECTING) return
             if (link.connect()) { patch(address) { it.copy(drops = link.drops, lastError = null) }; onReady(address, link); return }
         }
-        patch(address) { it.copy(link = LinkStatus.FAILED, drops = link.drops, lastError = link.lastError ?: "Verbindung verloren, Neuverbinden fehlgeschlagen") }
+        patch(address) { it.copy(link = LinkStatus.FAILED, drops = link.drops, lastError = link.lastError ?: tr("Verbindung verloren, Neuverbinden fehlgeschlagen", "Connection lost, reconnect failed")) }
     }
 
     private suspend fun onReady(address: String, link: CarLink) {

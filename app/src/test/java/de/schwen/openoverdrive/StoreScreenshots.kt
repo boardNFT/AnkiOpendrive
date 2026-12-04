@@ -56,7 +56,7 @@ class StoreScreenshots {
             Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
         )
         Fleet.init(app)
-        Settings.update { it.copy(showGuide = false) }
+        Settings.update { it.copy(showGuide = false, language = Lang.Mode.EN) }
         val now = System.currentTimeMillis()
         val log = (0 until 60).map { i -> now - (60 - i) * 2000L to (3990 - i / 3 - if (i in 25..45) 140 else 0) }
         fun car(a: String, model: Int, link: LinkStatus, pct: Int?, rssi: Int, mv: Int? = null) = Fleet.patchSim(a) {
@@ -98,7 +98,7 @@ class StoreScreenshots {
         controller.pause().stop().destroy()
     }
 
-    @Test fun home() = shot("1_home") { HomeScreen("1.4.1") {} }
+    @Test fun home() = shot("1_home") { HomeScreen("1.5.0") {} }
 
     @Test fun garage() = shot("2_garage") { GarageScreen(onBack = {}, onDrive = {}) }
 
@@ -109,6 +109,6 @@ class StoreScreenshots {
     @Test fun noCars() {
         Fleet.removeDemoCars()
         listOf(thermo, nuke, ghost, bigbang, skull, guardian).forEach { a -> Fleet.patchSim(a) { it.copy(link = LinkStatus.IDLE) } }
-        shot("5_home_empty") { HomeScreen("1.4.1") {} }
+        shot("5_home_empty") { HomeScreen("1.5.0") {} }
     }
 }

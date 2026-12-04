@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.fleet
 
+import de.schwen.openoverdrive.tr
 import android.content.Context
 import core.protocol.VehicleMessage
 import kotlinx.coroutines.CoroutineScope
@@ -86,7 +87,7 @@ object TrackScanner {
 
     fun start(address: String, speed: Int = 380) {
         job?.cancel()
-        _state.value = State(Phase.FIND_START, address, emptyList(), "Fahre zur Startlinie …")
+        _state.value = State(Phase.FIND_START, address, emptyList(), tr("Fahre zur Startlinie …", "Driving to the start line …"))
         job = scope.launch {
             val recorded = mutableListOf<TrackPiece>()
             var awaitingId = false
@@ -97,7 +98,7 @@ object TrackScanner {
             val timeout = launch {
                 delay(120_000)
                 Fleet.brake(address)
-                _state.update { it.copy(phase = Phase.FAILED, message = "Zeitüberschreitung. Steht das Auto richtig auf der Strecke?") }
+                _state.update { it.copy(phase = Phase.FAILED, message = tr("Zeitüberschreitung. Steht das Auto richtig auf der Strecke?", "Timeout. Is the car placed correctly on the track?")) }
                 job?.cancel()
             }
             Fleet.events.collect { ev ->
@@ -125,7 +126,7 @@ object TrackScanner {
                                 recorded += TrackPiece(id, PieceKind.START)
                                 startedAt = ev.atMs
                                 awaitingId = false
-                                _state.update { it.copy(phase = Phase.SCANNING, pieces = recorded.toList(), message = "Strecke wird vermessen …") }
+                                _state.update { it.copy(phase = Phase.SCANNING, pieces = recorded.toList(), message = tr("Strecke wird vermessen …", "Measuring the track …")) }
                             }
                         } else if (phase == Phase.SCANNING && awaitingId) {
                             awaitingId = false
@@ -137,14 +138,14 @@ object TrackScanner {
                                 timeout.cancel()
                                 val track = Track(recorded.toList())
                                 TrackStore.save(track)
-                                _state.update { it.copy(phase = Phase.DONE, pieces = track.pieces, message = "Fertig: ${track.size} Teile erkannt") }
+                                _state.update { it.copy(phase = Phase.DONE, pieces = track.pieces, message = tr("Fertig: ${track.size} Teile erkannt", "Done: ${track.size} pieces found")) }
                                 job?.cancel()
                                 return@collect
                             }
                             // A start piece directly after a start piece is the same physical piece (two segments).
                             if (!(isNewStart && recorded.lastOrNull()?.kind == PieceKind.START)) {
                                 recorded += TrackPiece(id, kind, if (kind == PieceKind.CURVE) -1 else 0)
-                                _state.update { it.copy(pieces = recorded.toList(), message = "${recorded.size} Teile erkannt …") }
+                                _state.update { it.copy(pieces = recorded.toList(), message = tr("${recorded.size} Teile erkannt …", "${recorded.size} pieces found …")) }
                             }
                         }
                         lastPieceId = id

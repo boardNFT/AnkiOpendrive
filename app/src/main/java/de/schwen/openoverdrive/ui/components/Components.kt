@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.components
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -212,11 +213,11 @@ fun NoCarsHint(text: String, onGarage: () -> Unit, modifier: Modifier = Modifier
             CarGlyph(Neon.Magenta, Neon.Magenta, modelId = GHOST_MODEL_ID, modifier = Modifier.fillMaxSize())
         }
         Spacer(Modifier.height(12.dp))
-        Text("Keine Autos verbunden", style = MaterialTheme.typography.titleLarge, color = Neon.Text, textAlign = TextAlign.Center)
+        Text(tr("Keine Autos verbunden", "No cars connected"), style = MaterialTheme.typography.titleLarge, color = Neon.Text, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
         Text(text, color = Neon.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(18.dp))
-        NeonButton("Zur Garage", onClick = onGarage)
+        NeonButton(tr("Zur Garage", "To the garage"), onClick = onGarage)
     }
 }
 
@@ -323,7 +324,7 @@ fun BatteryPill(percent: Int?, charging: Boolean?, modifier: Modifier = Modifier
         Box(Modifier.width(6.dp))
         Text(
             when {
-                charging == true -> "Lädt"
+                charging == true -> tr("Lädt", "Charging")
                 pct >= 0 -> "$pct%"
                 else -> "–"
             },

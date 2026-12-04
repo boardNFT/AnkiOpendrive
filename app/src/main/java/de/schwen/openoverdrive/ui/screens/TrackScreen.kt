@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,7 +65,7 @@ fun TrackScreen(onBack: () -> Unit, onGarage: () -> Unit) {
 
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
-            ScreenHeader("Strecke", track?.let { "${it.size} Teile gespeichert" } ?: "Noch nicht vermessen", onBack = {
+            ScreenHeader(tr("Strecke", "Track"), track?.let { tr("${it.size} Teile gespeichert", "${it.size} pieces saved") } ?: tr("Noch nicht vermessen", "Not scanned yet"), onBack = {
                 if (scanning) TrackScanner.cancel(); onBack()
             })
 
@@ -78,8 +79,8 @@ fun TrackScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                         TrackLoopLogo(Modifier.fillMaxWidth().height(120.dp))
                         Spacer(Modifier.height(12.dp))
-                        Text("Lass ein Auto die Strecke abfahren.", color = Neon.Text, style = MaterialTheme.typography.titleMedium)
-                        Text("Es fährt langsam eine Runde und zeichnet dabei die Karte.", color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+                        Text(tr("Lass ein Auto die Strecke abfahren.", "Let a car drive the track."), color = Neon.Text, style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Es fährt langsam eine Runde und zeichnet dabei die Karte.", "It drives one slow lap and draws the map."), color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
                     }
                 } else {
                     val markers = ready.mapNotNull { c ->
@@ -96,10 +97,10 @@ fun TrackScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                 if (!scanning) {
                     val layout = remember(t) { TrackLayout.build(t) }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        StatBlock("Teile", "${t.size}")
-                        StatBlock("Kurven", "${t.pieces.count { it.kind == PieceKind.CURVE }}")
-                        StatBlock("Geraden", "${t.pieces.count { it.kind != PieceKind.CURVE }}")
-                        StatBlock("Rundkurs", if (layout.closed) "Ja" else "Ungefähr", color = if (layout.closed) Neon.Green else Neon.Amber)
+                        StatBlock(tr("Teile", "Pieces"), "${t.size}")
+                        StatBlock(tr("Kurven", "Curves"), "${t.pieces.count { it.kind == PieceKind.CURVE }}")
+                        StatBlock(tr("Geraden", "Straights"), "${t.pieces.count { it.kind != PieceKind.CURVE }}")
+                        StatBlock(tr("Rundkurs", "Closed loop"), if (layout.closed) tr("Ja", "Yes") else tr("Ungefähr", "Roughly"), color = if (layout.closed) Neon.Green else Neon.Amber)
                     }
                     Spacer(Modifier.height(12.dp))
                 }
@@ -109,9 +110,9 @@ fun TrackScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     StatusChip(
                         when (scan.phase) {
-                            TrackScanner.Phase.DONE -> "Fertig"
-                            TrackScanner.Phase.FAILED -> "Fehler"
-                            else -> "Scan läuft"
+                            TrackScanner.Phase.DONE -> tr("Fertig", "Done")
+                            TrackScanner.Phase.FAILED -> tr("Fehler", "Error")
+                            else -> tr("Scan läuft", "Scanning")
                         },
                         when (scan.phase) {
                             TrackScanner.Phase.DONE -> Neon.Green
@@ -126,9 +127,9 @@ fun TrackScreen(onBack: () -> Unit, onGarage: () -> Unit) {
             }
 
             if (ready.isEmpty()) {
-                NeonButton("Zur Garage", modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), onClick = onGarage)
+                NeonButton(tr("Zur Garage", "To the garage"), modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), onClick = onGarage)
             } else {
-                Text("SCAN-AUTO", style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
+                Text(tr("SCAN-AUTO", "SCAN CAR"), style = MaterialTheme.typography.labelSmall, color = Neon.Muted)
                 Spacer(Modifier.height(6.dp))
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ready.forEach { c ->
@@ -146,13 +147,13 @@ fun TrackScreen(onBack: () -> Unit, onGarage: () -> Unit) {
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (scanning) {
-                        NeonButton("Scan abbrechen", icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.weight(1f)) { TrackScanner.cancel() }
+                        NeonButton(tr("Scan abbrechen", "Cancel scan"), icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.weight(1f)) { TrackScanner.cancel() }
                     } else {
-                        NeonButton(if (track == null) "Strecke scannen" else "Neu scannen", icon = Icons.Outlined.Radar, modifier = Modifier.weight(1f)) {
+                        NeonButton(if (track == null) tr("Strecke scannen", "Scan the track") else tr("Neu scannen", "Scan again"), icon = Icons.Outlined.Radar, modifier = Modifier.weight(1f)) {
                             scanCar?.let { TrackScanner.start(it) }
                         }
                         if (track != null) {
-                            GhostButton("Löschen", icon = Icons.Outlined.Delete, color = Neon.Magenta) { TrackStore.clear() }
+                            GhostButton(tr("Löschen", "Delete"), icon = Icons.Outlined.Delete, color = Neon.Magenta) { TrackStore.clear() }
                         }
                     }
                 }

@@ -12,6 +12,7 @@ data class AppSettings(
     val haptics: Boolean = true,
     val sound: Boolean = true,
     val showGuide: Boolean = true,
+    val language: de.schwen.openoverdrive.Lang.Mode = de.schwen.openoverdrive.Lang.Mode.AUTO,
 )
 
 /** Persistent user settings. */
@@ -31,7 +32,9 @@ object Settings {
             haptics = p.getBoolean("haptics", true),
             sound = p.getBoolean("sound", true),
             showGuide = p.getBoolean("showGuide", true),
+            language = runCatching { de.schwen.openoverdrive.Lang.Mode.valueOf(p.getString("language", null) ?: "AUTO") }.getOrDefault(de.schwen.openoverdrive.Lang.Mode.AUTO),
         )
+        de.schwen.openoverdrive.Lang.apply(_s.value.language)
         Fleet.maxSpeed.value = _s.value.maxSpeed
         Sfx.enabled = _s.value.sound
     }
@@ -41,6 +44,7 @@ object Settings {
         _s.value = n
         Fleet.maxSpeed.value = n.maxSpeed
         Sfx.enabled = n.sound
+        de.schwen.openoverdrive.Lang.apply(n.language)
         ctx?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()
             ?.putInt("maxSpeed", n.maxSpeed)
             ?.putBoolean("springThrottle", n.springThrottle)
@@ -48,6 +52,7 @@ object Settings {
             ?.putBoolean("haptics", n.haptics)
             ?.putBoolean("sound", n.sound)
             ?.putBoolean("showGuide", n.showGuide)
+            ?.putString("language", n.language.name)
             ?.apply()
     }
 }

@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.fleet
 
+import de.schwen.openoverdrive.tr
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
@@ -135,7 +136,7 @@ class CarLink(
         userWantsConnection = true
         if (_status.value != LinkStatus.RECONNECTING) _status.value = LinkStatus.CONNECTING
         val t0 = System.currentTimeMillis()
-        val ok = runCatching { connectOnce() }.getOrElse { lastError = "Fehler: ${it.message}"; false }
+        val ok = runCatching { connectOnce() }.getOrElse { lastError = tr("Fehler: ${it.message}", "Error: ${it.message}"); false }
         if (ok) {
             lastError = null
             lastConnectMs = System.currentTimeMillis() - t0
@@ -149,7 +150,7 @@ class CarLink(
 
     private suspend fun connectOnce(): Boolean {
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-        val device = manager.adapter?.getRemoteDevice(address) ?: return fail("Bluetooth ist aus")
+        val device = manager.adapter?.getRemoteDevice(address) ?: return fail(tr("Bluetooth ist aus", "Bluetooth is off"))
         closeGatt()
         lastGattStatus = null
         connectedSignal = CompletableDeferred()
@@ -158,19 +159,19 @@ class CarLink(
         } else {
             device.connectGatt(context, false, callback)
         }
-        val g = gatt ?: return fail("Verbindung konnte nicht gestartet werden")
+        val g = gatt ?: return fail(tr("Verbindung konnte nicht gestartet werden", "Could not start the connection"))
         if (withTimeoutOrNull(10_000) { connectedSignal?.await() } != true) {
-            return fail(if (lastGattStatus != null) "Auto antwortet nicht (Code $lastGattStatus)" else "Auto antwortet nicht (Zeitüberschreitung)")
+            return fail(if (lastGattStatus != null) tr("Auto antwortet nicht (Code $lastGattStatus)", "Car does not respond (code $lastGattStatus)") else tr("Auto antwortet nicht (Zeitüberschreitung)", "Car does not respond (timeout)"))
         }
 
         delay(150) // give the stack a moment, helps on Samsung devices
         servicesSignal = CompletableDeferred()
-        if (!g.discoverServices()) return fail("Dienste konnten nicht abgefragt werden")
-        if (withTimeoutOrNull(8_000) { servicesSignal?.await() } != true) return fail("Verbunden, aber Auto-Dienst fehlt")
+        if (!g.discoverServices()) return fail(tr("Dienste konnten nicht abgefragt werden", "Could not read the car's services"))
+        if (withTimeoutOrNull(8_000) { servicesSignal?.await() } != true) return fail(tr("Verbunden, aber Auto-Dienst fehlt", "Connected, but the car service is missing"))
 
-        val r = readChar ?: return fail("Verbunden, aber Auto-Dienst fehlt")
+        val r = readChar ?: return fail(tr("Verbunden, aber Auto-Dienst fehlt", "Connected, but the car service is missing"))
         g.setCharacteristicNotification(r, true)
-        val cccd = r.getDescriptor(CCCD) ?: return fail("Benachrichtigungen nicht verfügbar")
+        val cccd = r.getDescriptor(CCCD) ?: return fail(tr("Benachrichtigungen nicht verfügbar", "Notifications not available"))
         repeat(3) {
             descriptorSignal = CompletableDeferred()
             val started = if (Build.VERSION.SDK_INT >= 33) {
@@ -187,7 +188,7 @@ class CarLink(
             }
             delay(200)
         }
-        return fail("Auto nimmt keine Befehle an")
+        return fail(tr("Auto nimmt keine Befehle an", "Car does not accept commands"))
     }
 
     private fun fail(reason: String): Boolean { lastError = reason; return false }

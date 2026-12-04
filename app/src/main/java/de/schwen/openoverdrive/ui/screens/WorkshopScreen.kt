@@ -1,5 +1,6 @@
 package de.schwen.openoverdrive.ui.screens
 
+import de.schwen.openoverdrive.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -105,7 +106,7 @@ fun WorkshopScreen(onBack: () -> Unit, initialCar: String? = null) {
 
     Backdrop {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
-            ScreenHeader("Werkstatt", car?.let { "${it.displayName} prüfen" } ?: "Auto auswählen", onBack)
+            ScreenHeader(tr("Werkstatt", "Workshop"), car?.let { tr("${it.displayName} prüfen", "Check ${it.displayName}") } ?: tr("Auto auswählen", "Choose a car"), onBack)
             BlePermissionGate {
                 DisposableEffect(Unit) {
                     Fleet.startScan()
@@ -116,7 +117,7 @@ fun WorkshopScreen(onBack: () -> Unit, initialCar: String? = null) {
                         Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             RadarPulse(true, Modifier.size(120.dp))
                             Spacer(Modifier.height(12.dp))
-                            Text("Suche nach Autos …", color = Neon.Text, style = MaterialTheme.typography.titleLarge)
+                            Text(tr("Suche nach Autos …", "Searching for cars …"), color = Neon.Text, style = MaterialTheme.typography.titleLarge)
                             Spacer(Modifier.height(16.dp))
                             NotFoundTips()
                         }
@@ -180,10 +181,10 @@ private fun CarChip(c: CarState, sel: Boolean, onClick: () -> Unit) {
             Spacer(Modifier.width(4.dp))
             Text(
                 when {
-                    c.isReady -> c.batteryMv?.let { volts(it) } ?: c.batteryPct?.let { "$it %" } ?: "verbunden"
-                    c.link == LinkStatus.FAILED -> "Fehler"
-                    c.link == LinkStatus.CONNECTING || c.link == LinkStatus.RECONNECTING -> "verbinde"
-                    else -> "getrennt"
+                    c.isReady -> c.batteryMv?.let { volts(it) } ?: c.batteryPct?.let { "$it %" } ?: tr("verbunden", "connected")
+                    c.link == LinkStatus.FAILED -> tr("Fehler", "Error")
+                    c.link == LinkStatus.CONNECTING || c.link == LinkStatus.RECONNECTING -> tr("verbinde", "connecting")
+                    else -> tr("getrennt", "disconnected")
                 },
                 color = Neon.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1
             )
@@ -219,22 +220,22 @@ private fun BatteryCard(car: CarState) {
     NeonCard(Modifier.fillMaxWidth(), glow = mvColor) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle("Akku", Modifier.weight(1f))
-                if (!car.isReady) StatusChip("Getrennt", Neon.Red)
-                if (onCharger) StatusChip("Auf Lader", Neon.Cyan)
-                if (car.lowBattery) { Spacer(Modifier.width(6.dp)); StatusChip("Meldet: schwach", Neon.Red) }
+                SectionTitle(tr("Akku", "Battery"), Modifier.weight(1f))
+                if (!car.isReady) StatusChip(tr("Getrennt", "Disconnected"), Neon.Red)
+                if (onCharger) StatusChip(tr("Auf Lader", "On charger"), Neon.Cyan)
+                if (car.lowBattery) { Spacer(Modifier.width(6.dp)); StatusChip(tr("Meldet: schwach", "Reports: low"), Neon.Red) }
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(volts(car.batteryMv), fontSize = 44.sp, fontWeight = FontWeight.Black, color = mvColor)
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    if (onCharger) "Ladespannung" else car.batteryPct?.let { "ca. $it %" } ?: "",
+                    if (onCharger) tr("Ladespannung", "Charging voltage") else car.batteryPct?.let { tr("ca. $it %", "approx. $it %") } ?: "",
                     color = Neon.Muted, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp)
                 )
             }
             Text(
-                if (onCharger) "Auf dem Ladegerät zeigt das Auto die Ladespannung. Ob der Akku gut ist, sieht man erst beim Belastungstest abseits vom Lader."
-                else "Voll ≈ 4,2 V · leer ≈ 3,5 V. Unter Last sinkt die Spannung etwas, bei kaputten Akkus sehr stark.",
+                if (onCharger) tr("Auf dem Ladegerät zeigt das Auto die Ladespannung. Ob der Akku gut ist, sieht man erst beim Belastungstest abseits vom Lader.", "On the charger the car shows the charging voltage. Whether the battery is good only shows in a load test off the charger.")
+                else tr("Voll ≈ 4,2 V · leer ≈ 3,5 V. Unter Last sinkt die Spannung etwas, bei kaputten Akkus sehr stark.", "Full ≈ 4.2 V · empty ≈ 3.5 V. Under load the voltage drops a little, with broken batteries a lot."),
                 color = Neon.Muted, style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(10.dp))
@@ -248,21 +249,21 @@ private fun BatteryCard(car: CarState) {
                 else -> {
                     val blocker = Workshop.loadTestBlocker(car)
                     if (onCharger) {
-                        NeonButton("Ladestation-Test (1 min)", icon = Icons.Outlined.BatteryChargingFull, brush = Neon.coolGradient, modifier = Modifier.fillMaxWidth()) { Workshop.startChargeTest(car.address) }
-                        Text("Prüft, ob das Auto Ladekontakt hat und der Akku Strom annimmt.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
+                        NeonButton(tr("Ladestation-Test (1 min)", "Charger test (1 min)"), icon = Icons.Outlined.BatteryChargingFull, brush = Neon.coolGradient, modifier = Modifier.fillMaxWidth()) { Workshop.startChargeTest(car.address) }
+                        Text(tr("Prüft, ob das Auto Ladekontakt hat und der Akku Strom annimmt.", "Checks whether the car has charger contact and the battery takes charge."), color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
                         Spacer(Modifier.height(10.dp))
                     }
-                    NeonButton("Belastungstest (30 s)", icon = Icons.Outlined.PlayArrow, enabled = blocker == null, modifier = Modifier.fillMaxWidth()) { Workshop.startTest(car.address) }
+                    NeonButton(tr("Belastungstest (30 s)", "Load test (30 s)"), icon = Icons.Outlined.PlayArrow, enabled = blocker == null, modifier = Modifier.fillMaxWidth()) { Workshop.startTest(car.address) }
                     Text(
-                        blocker ?: "Stell das Auto auf die Strecke. Es misst im Stand, fährt 20 Sekunden und hält wieder an. Schaltet es dabei ab, wird das als Ergebnis gespeichert.",
+                        blocker ?: tr("Stell das Auto auf die Strecke. Es misst im Stand, fährt 20 Sekunden und hält wieder an. Schaltet es dabei ab, wird das als Ergebnis gespeichert.", "Put the car on the track. It measures at rest, drives for 20 seconds and stops again. If it switches off, that is saved as the result."),
                         color = if (blocker != null) Neon.Amber else Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp)
                     )
                     if (!onCharger) {
                         Spacer(Modifier.height(8.dp))
-                        GhostButton("Laufzeit-Test (bis 30 min)", icon = Icons.Outlined.Timer, color = Neon.Violet, modifier = Modifier.fillMaxWidth()) { Workshop.startRuntimeTest(car.address) }
-                        Text("Fährt gemütlich Runden, bis der Akku leer ist, und misst, wie lange er hält. Das ist der beste Test für die Akku-Kapazität.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+                        GhostButton(tr("Laufzeit-Test (bis 30 min)", "Runtime test (up to 30 min)"), icon = Icons.Outlined.Timer, color = Neon.Violet, modifier = Modifier.fillMaxWidth()) { Workshop.startRuntimeTest(car.address) }
+                        Text(tr("Fährt gemütlich Runden, bis der Akku leer ist, und misst, wie lange er hält. Das ist der beste Test für die Akku-Kapazität.", "Drives easy laps until the battery is empty and measures how long it lasts. This is the best test of battery capacity."), color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
                         Spacer(Modifier.height(8.dp))
-                        GhostButton("Ladestation-Test (1 min)", icon = Icons.Outlined.BatteryChargingFull, color = Neon.Cyan, modifier = Modifier.fillMaxWidth()) { Workshop.startChargeTest(car.address) }
+                        GhostButton(tr("Ladestation-Test (1 min)", "Charger test (1 min)"), icon = Icons.Outlined.BatteryChargingFull, color = Neon.Cyan, modifier = Modifier.fillMaxWidth()) { Workshop.startChargeTest(car.address) }
                     }
                 }
             }
@@ -290,7 +291,7 @@ private fun TestView(t: BatteryTest) {
         Spacer(Modifier.height(6.dp))
         LinearProgressIndicator(progress = { t.progress }, color = Neon.Amber, trackColor = Neon.Surface2, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
         Spacer(Modifier.height(8.dp))
-        GhostButton("Abbrechen", color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
+        GhostButton(tr("Abbrechen", "Cancel"), color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
         return
     }
     val v = t.verdict ?: BatteryVerdict.NO_DATA
@@ -298,19 +299,19 @@ private fun TestView(t: BatteryTest) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(col.copy(alpha = 0.12f)).padding(12.dp)) {
         Text(v.label.uppercase(), color = col, style = MaterialTheme.typography.titleLarge)
         Text(v.text, color = Neon.Text, style = MaterialTheme.typography.bodyMedium)
-        t.shutdownAfterS?.let { Text("Abgeschaltet nach $it s Fahrt" + (t.lastMv?.let { mv -> ", zuletzt ${volts(mv)}" } ?: ""), color = col, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp)) }
+        t.shutdownAfterS?.let { Text(tr("Abgeschaltet nach $it s Fahrt", "Switched off after $it s of driving") + (t.lastMv?.let { mv -> tr(", zuletzt ${volts(mv)}", ", last ${volts(mv)}") } ?: ""), color = col, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp)) }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth()) {
-            Measure("Stand", volts(t.restMv), Modifier.weight(1f))
-            Measure("Last Ø", volts(t.loadAvgMv), Modifier.weight(1f))
-            Measure("Last min", volts(t.loadMinMv), Modifier.weight(1f))
-            Measure("Danach", volts(t.recoverMv), Modifier.weight(1f))
+            Measure(tr("Stand", "Rest"), volts(t.restMv), Modifier.weight(1f))
+            Measure(tr("Last Ø", "Load avg"), volts(t.loadAvgMv), Modifier.weight(1f))
+            Measure(tr("Last min", "Load min"), volts(t.loadMinMv), Modifier.weight(1f))
+            Measure(tr("Danach", "After"), volts(t.recoverMv), Modifier.weight(1f))
         }
-        t.sagMv?.let { Text("Einbruch unter Last: $it mV", color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp)) }
-        if (v != BatteryVerdict.NOT_MOVING) Text("Gespeichert im Verlauf.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
+        t.sagMv?.let { Text(tr("Einbruch unter Last: $it mV", "Drop under load: $it mV"), color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp)) }
+        if (v != BatteryVerdict.NOT_MOVING) Text(tr("Gespeichert im Verlauf.", "Saved in the history."), color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
     }
     Spacer(Modifier.height(8.dp))
-    GhostButton("Schließen", color = Neon.Muted, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
+    GhostButton(tr("Schließen", "Close"), color = Neon.Muted, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
 }
 
 @Composable
@@ -320,36 +321,36 @@ private fun RuntimeView(t: RuntimeTest) {
         // The app stops all cars when it goes to the background, so keep the screen on during the test.
         val view = androidx.compose.ui.platform.LocalView.current
         DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
-        Text("Laufzeit-Test läuft: $mmss" + (t.lastMv?.let { " · ${volts(it)}" } ?: ""), color = Neon.Violet, style = MaterialTheme.typography.titleMedium)
-        Text("Stoppt automatisch bei 3,55 V unter Last, wenn das Auto abschaltet, oder nach 30 Minuten. Der Bildschirm bleibt dabei an. Lass die App offen.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
+        Text(tr("Laufzeit-Test läuft: $mmss", "Runtime test running: $mmss") + (t.lastMv?.let { " · ${volts(it)}" } ?: ""), color = Neon.Violet, style = MaterialTheme.typography.titleMedium)
+        Text(tr("Stoppt automatisch bei 3,55 V unter Last, wenn das Auto abschaltet, oder nach 30 Minuten. Der Bildschirm bleibt dabei an. Lass die App offen.", "Stops automatically at 3.55 V under load, when the car switches off, or after 30 minutes. The screen stays on. Keep the app open."), color = Neon.Muted, style = MaterialTheme.typography.labelSmall)
         Spacer(Modifier.height(8.dp))
-        GhostButton("Abbrechen", color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
+        GhostButton(tr("Abbrechen", "Cancel"), color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
         return
     }
     val v = t.verdict ?: BatteryVerdict.NO_DATA
     val col = loadColor(v)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(col.copy(alpha = 0.12f)).padding(12.dp)) {
-        Text("LAUFZEIT $mmss", color = col, style = MaterialTheme.typography.titleLarge)
+        Text(tr("LAUFZEIT $mmss", "RUNTIME $mmss"), color = col, style = MaterialTheme.typography.titleLarge)
         Text(v.label + (t.endReason?.let { " · $it" } ?: ""), color = Neon.Text, style = MaterialTheme.typography.bodyMedium)
-        Text("Faustregel: über 15 Minuten gut, 8 bis 15 Minuten schwach, darunter verschlissen.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+        Text(tr("Faustregel: über 15 Minuten gut, 8 bis 15 Minuten schwach, darunter verschlissen.", "Rule of thumb: over 15 minutes is good, 8 to 15 minutes is weak, below that it's worn out."), color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth()) {
-            Measure("Start", volts(t.startMv), Modifier.weight(1f))
-            Measure("Ende", volts(t.lastMv), Modifier.weight(1f))
+            Measure(tr("Start", "Start"), volts(t.startMv), Modifier.weight(1f))
+            Measure(tr("Ende", "End"), volts(t.lastMv), Modifier.weight(1f))
         }
     }
     Spacer(Modifier.height(8.dp))
-    GhostButton("Schließen", color = Neon.Muted, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
+    GhostButton(tr("Schließen", "Close"), color = Neon.Muted, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
 }
 
 @Composable
 private fun ChargeView(t: ChargeTest) {
     if (!t.done) {
-        Text("Ladestation-Test läuft …" + (t.onCharger?.let { if (it) " · Ladekontakt erkannt" else " · kein Ladekontakt" } ?: ""), color = Neon.Cyan, style = MaterialTheme.typography.titleMedium)
+        Text(tr("Ladestation-Test läuft …", "Charger test running …") + (t.onCharger?.let { if (it) tr(" · Ladekontakt erkannt", " · charger contact detected") else tr(" · kein Ladekontakt", " · no charger contact") } ?: ""), color = Neon.Cyan, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(6.dp))
         LinearProgressIndicator(progress = { t.progress }, color = Neon.Cyan, trackColor = Neon.Surface2, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
         Spacer(Modifier.height(8.dp))
-        GhostButton("Abbrechen", color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
+        GhostButton(tr("Abbrechen", "Cancel"), color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
         return
     }
     val v = t.verdict ?: ChargeVerdict.NO_DATA
@@ -359,13 +360,13 @@ private fun ChargeView(t: ChargeTest) {
         Text(v.text, color = Neon.Text, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth()) {
-            Measure("Anfang", volts(t.startMv), Modifier.weight(1f))
-            Measure("Ende", volts(t.endMv), Modifier.weight(1f))
-            Measure("Anstieg", t.slopeMvPerMin?.let { "$it mV/min" } ?: "–", Modifier.weight(1.3f))
+            Measure(tr("Anfang", "Start"), volts(t.startMv), Modifier.weight(1f))
+            Measure(tr("Ende", "End"), volts(t.endMv), Modifier.weight(1f))
+            Measure(tr("Anstieg", "Rise"), t.slopeMvPerMin?.let { "$it mV/min" } ?: "–", Modifier.weight(1.3f))
         }
     }
     Spacer(Modifier.height(8.dp))
-    GhostButton("Schließen", color = Neon.Muted, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
+    GhostButton(tr("Schließen", "Close"), color = Neon.Muted, modifier = Modifier.fillMaxWidth()) { Workshop.cancelTest() }
 }
 
 @Composable
@@ -375,25 +376,25 @@ private fun HistoryCard(car: CarState) {
     val sum = BatteryHistory.summary(list)
     NeonCard(Modifier.fillMaxWidth(), glow = sum?.overall?.let { loadColor(it) } ?: Neon.Stroke) {
         Column(Modifier.padding(14.dp)) {
-            SectionTitle("Verlauf (gespeichert)")
+            SectionTitle(tr("Verlauf (gespeichert)", "History (saved)"))
             Spacer(Modifier.height(6.dp))
             if (sum == null) {
-                Text("Noch keine Messungen. Jeder Test und jeder Verbindungsabbruch wird hier gespeichert, auch über Neuverbindungen und App-Neustarts hinweg.", color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
+                Text(tr("Noch keine Messungen. Jeder Test und jeder Verbindungsabbruch wird hier gespeichert, auch über Neuverbindungen und App-Neustarts hinweg.", "No measurements yet. Every test and every dropped connection is saved here, across reconnects and app restarts."), color = Neon.Muted, style = MaterialTheme.typography.bodyMedium)
                 return@Column
             }
             sum.overall?.let { o ->
-                Text("Gesamturteil: ${o.label}", color = loadColor(o), style = MaterialTheme.typography.titleLarge)
+                Text(tr("Gesamturteil: ${o.label}", "Overall: ${o.label}"), color = loadColor(o), style = MaterialTheme.typography.titleLarge)
             }
-            DiagRow("Belastungstests", "${sum.loadTests}" + if (sum.shutdownsInTest > 0) " (${sum.shutdownsInTest}× abgeschaltet)" else "")
-            sum.avgShutdownAfterS?.let { DiagRow("Hält unter Last", "Ø $it s") }
-            sum.lastRuntimeMin?.let { DiagRow("Laufzeit zuletzt", "%.1f min".format(it)) }
-            sum.avgSagMv?.let { DiagRow("Einbruch unter Last", "Ø $it mV") }
-            DiagRow("Abbrüche beim Fahren", "${sum.drops}")
-            sum.lastMv?.let { DiagRow("Zuletzt gemessen", volts(it)) }
+            DiagRow(tr("Belastungstests", "Load tests"), "${sum.loadTests}" + if (sum.shutdownsInTest > 0) tr(" (${sum.shutdownsInTest}× abgeschaltet)", " (switched off ${sum.shutdownsInTest}×)") else "")
+            sum.avgShutdownAfterS?.let { DiagRow(tr("Hält unter Last", "Lasts under load"), tr("Ø $it s", "avg $it s")) }
+            sum.lastRuntimeMin?.let { DiagRow(tr("Laufzeit zuletzt", "Last runtime"), "%.1f min".format(it)) }
+            sum.avgSagMv?.let { DiagRow(tr("Einbruch unter Last", "Drop under load"), tr("Ø $it mV", "avg $it mV")) }
+            DiagRow(tr("Abbrüche beim Fahren", "Drops while driving"), "${sum.drops}")
+            sum.lastMv?.let { DiagRow(tr("Zuletzt gemessen", "Last measured"), volts(it)) }
             Spacer(Modifier.height(8.dp))
             list.asReversed().take(12).forEach { r -> HistoryRow(r) }
             Spacer(Modifier.height(8.dp))
-            GhostButton("Verlauf dieses Autos löschen", color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { BatteryHistory.clear(car.address) }
+            GhostButton(tr("Verlauf dieses Autos löschen", "Delete this car's history"), color = Neon.Magenta, modifier = Modifier.fillMaxWidth()) { BatteryHistory.clear(car.address) }
         }
     }
 }
@@ -406,24 +407,24 @@ private fun HistoryRow(r: BatteryRecord) {
         "load" -> {
             val v = r.verdict?.let { runCatching { BatteryVerdict.valueOf(it) }.getOrNull() } ?: BatteryVerdict.NO_DATA
             Triple(
-                "Belastung: ${v.label}",
-                if (v == BatteryVerdict.SHUTDOWN) "nach ${r.dropAfterS ?: "?"} s abgeschaltet" + (r.restMv?.let { ", Stand ${volts(it)}" } ?: "")
-                else "Stand ${volts(r.restMv)} → Last ${volts(r.loadAvgMv)}",
+                tr("Belastung: ${v.label}", "Load: ${v.label}"),
+                if (v == BatteryVerdict.SHUTDOWN) tr("nach ${r.dropAfterS ?: "?"} s abgeschaltet", "switched off after ${r.dropAfterS ?: "?"} s") + (r.restMv?.let { tr(", Stand ${volts(it)}", ", rest ${volts(it)}") } ?: "")
+                else tr("Stand ${volts(r.restMv)} → Last ${volts(r.loadAvgMv)}", "Rest ${volts(r.restMv)} → load ${volts(r.loadAvgMv)}"),
                 loadColor(v),
             )
         }
         "runtime" -> {
             val v = r.verdict?.let { runCatching { BatteryVerdict.valueOf(it) }.getOrNull() } ?: BatteryVerdict.NO_DATA
             val sec = r.dropAfterS ?: 0
-            Triple("Laufzeit: %d:%02d min".format(sec / 60, sec % 60), "${v.label} · ${volts(r.startMv)} → ${volts(r.endMv)}", loadColor(v))
+            Triple(tr("Laufzeit: %d:%02d min", "Runtime: %d:%02d min").format(sec / 60, sec % 60), "${v.label} · ${volts(r.startMv)} → ${volts(r.endMv)}", loadColor(v))
         }
         "charge" -> {
             val v = r.verdict?.let { runCatching { ChargeVerdict.valueOf(it) }.getOrNull() } ?: ChargeVerdict.NO_DATA
-            Triple("Lader: ${v.label}", "${volts(r.startMv)} → ${volts(r.endMv)}" + (r.slopeMvPerMin?.let { ", $it mV/min" } ?: ""), chargeColor(v))
+            Triple(tr("Lader: ${v.label}", "Charger: ${v.label}"), "${volts(r.startMv)} → ${volts(r.endMv)}" + (r.slopeMvPerMin?.let { ", $it mV/min" } ?: ""), chargeColor(v))
         }
         else -> Triple(
-            "Verbindung abgerissen",
-            (if (r.verdict == "ON_CHARGER") "auf dem Lader" else if ((r.speedMmps ?: 0) > 100) "während der Fahrt" else "im Stand") + (r.lastMv?.let { ", zuletzt ${volts(it)}" } ?: ""),
+            tr("Verbindung abgerissen", "Connection dropped"),
+            (if (r.verdict == "ON_CHARGER") tr("auf dem Lader", "on the charger") else if ((r.speedMmps ?: 0) > 100) tr("während der Fahrt", "while driving") else tr("im Stand", "at rest")) + (r.lastMv?.let { tr(", zuletzt ${volts(it)}", ", last ${volts(it)}") } ?: ""),
             Neon.Amber,
         )
     }
@@ -450,7 +451,7 @@ private fun Measure(label: String, value: String, modifier: Modifier) {
 private fun BatteryChart(log: List<Pair<Long, Int>>, modifier: Modifier) {
     Box(modifier.clip(RoundedCornerShape(12.dp)).background(Neon.Bg.copy(alpha = 0.6f))) {
         if (log.size < 2) {
-            Text("Messwerte kommen alle 2 Sekunden …", color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.Center))
+            Text(tr("Messwerte kommen alle 2 Sekunden …", "Readings arrive every 2 seconds …"), color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.Center))
             return@Box
         }
         Canvas(Modifier.fillMaxSize().padding(8.dp)) {
@@ -469,8 +470,8 @@ private fun BatteryChart(log: List<Pair<Long, Int>>, modifier: Modifier) {
             }
             drawPath(path, Neon.Cyan, style = Stroke(width = 2.5.dp.toPx()))
         }
-        Text("4,2 V", color = Neon.Green.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
-        Text("3,6 V", color = Neon.Red.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp))
+        Text(tr("4,2 V", "4.2 V"), color = Neon.Green.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp))
+        Text(tr("3,6 V", "3.6 V"), color = Neon.Red.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp))
     }
 }
 
@@ -482,13 +483,13 @@ private fun ControlCard(car: CarState) {
     LaunchedEffect(car.address) { speed = 0f }
     NeonCard(Modifier.fillMaxWidth(), glow = Neon.Violet) {
         Column(Modifier.padding(14.dp)) {
-            SectionTitle("Fahren & Lenken")
+            SectionTitle(tr("Fahren & Lenken", "Drive & steer"))
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text("${car.speedMmps / 10}", fontSize = 36.sp, fontWeight = FontWeight.Black, color = Neon.Text)
-                Text(" cm/s gemessen", color = Neon.Muted, modifier = Modifier.padding(bottom = 6.dp))
+                Text(tr(" cm/s gemessen", " cm/s measured"), color = Neon.Muted, modifier = Modifier.padding(bottom = 6.dp))
                 Spacer(Modifier.weight(1f))
-                Text("Ziel ${(speed).toInt() / 10} cm/s", color = Neon.Violet, modifier = Modifier.padding(bottom = 6.dp))
+                Text(tr("Ziel ${(speed).toInt() / 10} cm/s", "Target ${(speed).toInt() / 10} cm/s"), color = Neon.Violet, modifier = Modifier.padding(bottom = 6.dp))
             }
             Slider(
                 value = speed,
@@ -498,19 +499,19 @@ private fun ControlCard(car: CarState) {
                 colors = SliderDefaults.colors(thumbColor = Neon.Violet, activeTrackColor = Neon.Violet)
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Langsam" to 300f, "Mittel" to 600f, "Schnell" to 1000f).forEach { (label, v) ->
+                listOf(tr("Langsam", "Slow") to 300f, tr("Mittel", "Medium") to 600f, tr("Schnell", "Fast") to 1000f).forEach { (label, v) ->
                     GhostButton(label, color = Neon.Violet, modifier = Modifier.weight(1f)) { speed = v; Fleet.setSpeed(car.address, v.toInt()) }
                 }
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BigPad(Icons.AutoMirrored.Outlined.ArrowBack, "Links", Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(car.address, -1) }
-                BigPad(Icons.Outlined.UTurnLeft, "Wenden", Neon.Amber, Modifier.weight(1f)) { Fleet.uTurn(car.address) }
-                BigPad(Icons.AutoMirrored.Outlined.ArrowForward, "Rechts", Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(car.address, +1) }
+                BigPad(Icons.AutoMirrored.Outlined.ArrowBack, tr("Links", "Left"), Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(car.address, -1) }
+                BigPad(Icons.Outlined.UTurnLeft, tr("Wenden", "U-turn"), Neon.Amber, Modifier.weight(1f)) { Fleet.uTurn(car.address) }
+                BigPad(Icons.AutoMirrored.Outlined.ArrowForward, tr("Rechts", "Right"), Neon.Cyan, Modifier.weight(1f)) { Fleet.shiftLane(car.address, +1) }
             }
             Spacer(Modifier.height(10.dp))
-            NeonButton("Stopp", icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth()) { speed = 0f; Fleet.brake(car.address) }
-            Text("Spurwechsel und Wenden funktionieren nur, während das Auto auf der Strecke fährt.", color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
+            NeonButton(tr("Stopp", "Stop"), icon = Icons.Outlined.Stop, brush = Neon.warmGradient, modifier = Modifier.fillMaxWidth()) { speed = 0f; Fleet.brake(car.address) }
+            Text(tr("Spurwechsel und Wenden funktionieren nur, während das Auto auf der Strecke fährt.", "Lane changes and U-turns only work while the car is driving on the track."), color = Neon.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
@@ -519,7 +520,7 @@ private fun ControlCard(car: CarState) {
 private fun LightCard(car: CarState) {
     NeonCard(Modifier.fillMaxWidth(), glow = Color(car.lightColor)) {
         Column(Modifier.padding(14.dp)) {
-            SectionTitle("Licht")
+            SectionTitle(tr("Licht", "Lights"))
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 lightPresets.forEach { c ->
@@ -532,15 +533,15 @@ private fun LightCard(car: CarState) {
                             .border(if (sel) 3.dp else 1.dp, if (sel) Neon.Text else Neon.Stroke, CircleShape)
                             .clickable { Fleet.setLights(car.address, c, car.headlights) },
                         contentAlignment = Alignment.Center
-                    ) { if (c == 0xFF000000) Text("aus", color = Neon.Muted, fontSize = 9.sp) }
+                    ) { if (c == 0xFF000000) Text(tr("aus", "off"), color = Neon.Muted, fontSize = 9.sp) }
                 }
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GhostButton(if (car.headlights) "Scheinwerfer aus" else "Scheinwerfer an", icon = Icons.Outlined.Lightbulb, color = Neon.Amber, modifier = Modifier.weight(1f)) {
+                GhostButton(if (car.headlights) tr("Scheinwerfer aus", "Headlights off") else tr("Scheinwerfer an", "Headlights on"), icon = Icons.Outlined.Lightbulb, color = Neon.Amber, modifier = Modifier.weight(1f)) {
                     Fleet.setLights(car.address, car.lightColor, !car.headlights)
                 }
-                GhostButton("Blinken", icon = Icons.Outlined.FlashOn, color = Neon.Magenta, modifier = Modifier.weight(1f)) { Fleet.flash(car.address) }
+                GhostButton(tr("Blinken", "Flash"), icon = Icons.Outlined.FlashOn, color = Neon.Magenta, modifier = Modifier.weight(1f)) { Fleet.flash(car.address) }
             }
         }
     }
@@ -552,19 +553,19 @@ private fun LightCard(car: CarState) {
 private fun OfflineCard(car: CarState) {
     NeonCard(Modifier.fillMaxWidth(), glow = statusColor(car)) {
         Column(Modifier.padding(14.dp)) {
-            SectionTitle("Nicht verbunden")
+            SectionTitle(tr("Nicht verbunden", "Not connected"))
             Spacer(Modifier.height(6.dp))
             Text(
                 when (car.link) {
-                    LinkStatus.CONNECTING, LinkStatus.RECONNECTING -> "Verbinde gerade …"
-                    LinkStatus.FAILED -> car.lastError ?: "Verbindung fehlgeschlagen."
-                    else -> "Verbinde das Auto, um Akku, Fahren und Licht zu testen. Akku-Hinweise aus dem Funksignal siehst du unten auch ohne Verbindung."
+                    LinkStatus.CONNECTING, LinkStatus.RECONNECTING -> tr("Verbinde gerade …", "Connecting …")
+                    LinkStatus.FAILED -> car.lastError ?: tr("Verbindung fehlgeschlagen.", "Connection failed.")
+                    else -> tr("Verbinde das Auto, um Akku, Fahren und Licht zu testen. Akku-Hinweise aus dem Funksignal siehst du unten auch ohne Verbindung.", "Connect the car to test battery, driving and lights. Battery hints from the radio signal show below even without a connection.")
                 },
                 color = Neon.Text, style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(10.dp))
             NeonButton(
-                if (car.link == LinkStatus.FAILED) "Nochmal verbinden" else "Verbinden", icon = Icons.Outlined.Link,
+                if (car.link == LinkStatus.FAILED) tr("Nochmal verbinden", "Connect again") else tr("Verbinden", "Connect"), icon = Icons.Outlined.Link,
                 enabled = car.link != LinkStatus.CONNECTING && car.link != LinkStatus.RECONNECTING,
                 modifier = Modifier.fillMaxWidth()
             ) { Fleet.connect(car.address) }
@@ -577,30 +578,30 @@ private fun DiagnosisCard(car: CarState) {
     val ageS = ((System.currentTimeMillis() - car.lastSeenMs) / 1000).takeIf { car.lastSeenMs > 0 }
     NeonCard(Modifier.fillMaxWidth(), glow = Neon.Stroke) {
         Column(Modifier.padding(14.dp)) {
-            SectionTitle("Diagnose")
+            SectionTitle(tr("Diagnose", "Diagnosis"))
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Signal", color = Neon.Muted, modifier = Modifier.width(150.dp))
+                Text(tr("Signal", "Signal"), color = Neon.Muted, modifier = Modifier.width(150.dp))
                 SignalBars(car.rssi)
                 Spacer(Modifier.width(6.dp))
                 Text(car.rssi?.let { "$it dBm" } ?: "–", color = Neon.Text)
             }
-            DiagRow("Zuletzt gesehen", ageS?.let { if (it < 3) "gerade eben" else "vor $it s" } ?: "–")
-            DiagRow("Funk meldet Akku", when {
-                car.advLowBattery == true -> "schwach"
-                car.advFullBattery == true -> "voll"
+            DiagRow(tr("Zuletzt gesehen", "Last seen"), ageS?.let { if (it < 3) tr("gerade eben", "just now") else tr("vor $it s", "$it s ago") } ?: "–")
+            DiagRow(tr("Funk meldet Akku", "Radio reports battery"), when {
+                car.advLowBattery == true -> tr("schwach", "low")
+                car.advFullBattery == true -> tr("voll", "full")
                 car.advLowBattery == false -> "normal"
                 else -> "–"
             })
-            DiagRow("Funk meldet Lader", when (car.advOnCharger) { true -> "steht auf Lader"; false -> "nein"; null -> "–" })
-            DiagRow("Verbindungsversuche", "${car.connectAttempts} (davon ${car.connectFailures} fehlgeschlagen)")
-            DiagRow("Abbrüche", "${car.drops}")
-            DiagRow("Verbindungsdauer", car.lastConnectMs?.let { "%.1f s".format(it / 1000f) } ?: "–")
-            car.lastError?.let { DiagRow("Letzter Fehler", it) }
+            DiagRow(tr("Funk meldet Lader", "Radio reports charger"), when (car.advOnCharger) { true -> tr("steht auf Lader", "on charger"); false -> tr("nein", "no"); null -> "–" })
+            DiagRow(tr("Verbindungsversuche", "Connection attempts"), tr("${car.connectAttempts} (davon ${car.connectFailures} fehlgeschlagen)", "${car.connectAttempts} (${car.connectFailures} failed)"))
+            DiagRow(tr("Abbrüche", "Drops"), "${car.drops}")
+            DiagRow(tr("Verbindungsdauer", "Connect time"), car.lastConnectMs?.let { "%.1f s".format(it / 1000f) } ?: "–")
+            car.lastError?.let { DiagRow(tr("Letzter Fehler", "Last error"), it) }
             DiagRow("Firmware", (car.firmware ?: car.advVersion)?.let { "0x" + it.toString(16) } ?: "–")
-            DiagRow("Modell", car.model?.let { "${it.name} (${car.modelId})" } ?: car.modelId?.toString() ?: "unbekannt")
-            DiagRow("Adresse", if (Sim.isSim(car.address)) "Demo-Auto" else car.address)
-            DiagRow("Empfangene Nachrichten", "${car.packets}")
+            DiagRow(tr("Modell", "Model"), car.model?.let { "${it.name} (${car.modelId})" } ?: car.modelId?.toString() ?: tr("unbekannt", "unknown"))
+            DiagRow(tr("Adresse", "Address"), if (Sim.isSim(car.address)) tr("Demo-Auto", "Demo car") else car.address)
+            DiagRow(tr("Empfangene Nachrichten", "Messages received"), "${car.packets}")
             val hints = Workshop.hints(car)
             if (hints.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
@@ -627,13 +628,13 @@ private fun DiagRow(label: String, value: String) {
 private fun NotFoundTips() {
     NeonCard(Modifier.fillMaxWidth(), glow = Neon.Stroke) {
         Column(Modifier.padding(14.dp)) {
-            SectionTitle("Ein Auto taucht gar nicht auf?")
+            SectionTitle(tr("Ein Auto taucht gar nicht auf?", "A car doesn't show up at all?"))
             Spacer(Modifier.height(6.dp))
             listOf(
-                "Auto vom Ladegerät nehmen. Erst ohne Lader wacht es richtig auf und sendet.",
-                "Kurz wieder auf den Lader stellen und herunternehmen. Das startet das Auto neu.",
-                "Leuchtet am Auto beim Laden nichts, ist der Akku oft tief entladen. Kontakte unten am Auto und am Lader mit einem Wattestäbchen und etwas Alkohol reinigen und mehrere Stunden laden.",
-                "Bleibt das Auto trotzdem stumm oder fällt nach wenigen Sekunden aus, ist der Akku meist verschlissen. Dann hilft ein neuer Akku.",
+                tr("Auto vom Ladegerät nehmen. Erst ohne Lader wacht es richtig auf und sendet.", "Take the car off the charger. Only off the charger does it fully wake up and transmit."),
+                tr("Kurz wieder auf den Lader stellen und herunternehmen. Das startet das Auto neu.", "Put it back on the charger briefly and take it off. That restarts the car."),
+                tr("Leuchtet am Auto beim Laden nichts, ist der Akku oft tief entladen. Kontakte unten am Auto und am Lader mit einem Wattestäbchen und etwas Alkohol reinigen und mehrere Stunden laden.", "If nothing lights up on the car while charging, the battery is often deeply discharged. Clean the contacts under the car and on the charger with a cotton swab and a little alcohol, then charge for several hours."),
+                tr("Bleibt das Auto trotzdem stumm oder fällt nach wenigen Sekunden aus, ist der Akku meist verschlissen. Dann hilft ein neuer Akku.", "If the car still stays silent or dies after a few seconds, the battery is usually worn out. Then a new battery helps."),
             ).forEach { t ->
                 Row(Modifier.padding(vertical = 3.dp)) {
                     Text("•", color = Neon.Cyan, modifier = Modifier.width(14.dp))
@@ -651,11 +652,11 @@ private fun FirmwareCard(car: CarState) {
         Column(Modifier.padding(14.dp)) {
             SectionTitle("Firmware")
             Spacer(Modifier.height(6.dp))
-            DiagRow("Version im Auto", fw?.let { "0x" + it.toString(16) + " ($it)" } ?: "– (erst nach Verbinden)")
+            DiagRow(tr("Version im Auto", "Version in the car"), fw?.let { "0x" + it.toString(16) + " ($it)" } ?: tr("– (erst nach Verbinden)", "– (after connecting)"))
             Spacer(Modifier.height(6.dp))
             Text(
-                "Firmware-Updates kann OpenDrive nicht selbst aufspielen. Das Update-Verfahren der Original-App ist nicht offengelegt, und ein abgebrochenes oder falsches Update kann ein Auto dauerhaft unbrauchbar machen. " +
-                    "Updates macht die offizielle App „Overdrive“ automatisch beim Verbinden. Danach funktioniert das Auto ganz normal wieder mit OpenDrive.",
+                tr("Firmware-Updates kann OpenDrive nicht selbst aufspielen. Das Update-Verfahren der Original-App ist nicht offengelegt, und ein abgebrochenes oder falsches Update kann ein Auto dauerhaft unbrauchbar machen. ", "OpenDrive cannot install firmware updates itself. The original app's update method is not documented, and an interrupted or wrong update can permanently brick a car. ") +
+                    tr("Updates macht die offizielle App „Overdrive“ automatisch beim Verbinden. Danach funktioniert das Auto ganz normal wieder mit OpenDrive.", "The official “Overdrive” app installs updates automatically when it connects. Afterwards the car works with OpenDrive as usual."),
                 color = Neon.Muted, style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -666,13 +667,13 @@ private fun FirmwareCard(car: CarState) {
 private fun CareCard() {
     NeonCard(Modifier.fillMaxWidth(), glow = Neon.Stroke) {
         Column(Modifier.padding(14.dp)) {
-            SectionTitle("Akku-Pflege")
+            SectionTitle(tr("Akku-Pflege", "Battery care"))
             Spacer(Modifier.height(6.dp))
             listOf(
-                "In den Autos stecken Lithium-Polymer-Akkus. Die haben keinen Memory-Effekt. Mehrmaliges Laden und Leerfahren „trainiert“ sie nicht, sondern nutzt sie zusätzlich ab.",
-                "Am meisten schadet Tiefentladung: ein Auto wochenlang leer liegen lassen. Dann fällt die Spannung so weit, dass der Akku keine Ladung mehr annimmt.",
-                "Für die Lagerung: halb voll laden (etwa 3,8 V) und nicht auf dem Ladegerät stehen lassen. Alle paar Monate kurz nachladen.",
-                "Ein Laufzeit-Test pro Auto reicht, um die Kapazität zu sehen. Hält ein Auto nur noch wenige Minuten, hilft nur ein neuer Akku.",
+                tr("In den Autos stecken Lithium-Polymer-Akkus. Die haben keinen Memory-Effekt. Mehrmaliges Laden und Leerfahren „trainiert“ sie nicht, sondern nutzt sie zusätzlich ab.", "The cars use lithium polymer batteries. They have no memory effect. Charging and running them down repeatedly does not “train” them, it only wears them out more."),
+                tr("Am meisten schadet Tiefentladung: ein Auto wochenlang leer liegen lassen. Dann fällt die Spannung so weit, dass der Akku keine Ladung mehr annimmt.", "Deep discharge does the most harm: leaving a car empty for weeks. The voltage then falls so far that the battery no longer takes a charge."),
+                tr("Für die Lagerung: halb voll laden (etwa 3,8 V) und nicht auf dem Ladegerät stehen lassen. Alle paar Monate kurz nachladen.", "For storage: charge to about half (around 3.8 V) and don't leave it on the charger. Top up briefly every few months."),
+                tr("Ein Laufzeit-Test pro Auto reicht, um die Kapazität zu sehen. Hält ein Auto nur noch wenige Minuten, hilft nur ein neuer Akku.", "One runtime test per car is enough to see its capacity. If a car lasts only a few minutes, only a new battery helps."),
             ).forEach { t ->
                 Row(Modifier.padding(vertical = 3.dp)) {
                     Text("•", color = Neon.Violet, modifier = Modifier.width(14.dp))
